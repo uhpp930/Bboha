@@ -39,7 +39,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .row:first-child{border-top:0}
 .r-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:none;border:0;padding:0;text-align:left}
 .r-name{font-weight:700;font-size:16px}
-.r-loc{display:inline-flex;align-items:center;gap:4px;background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:3px 11px 3px 8px;font-size:14px;font-weight:700}
+.r-loc{display:inline-flex;align-items:center;gap:4px;background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:3px 11px 3px 8px;font-size:14px;font-weight:700;border:none;cursor:pointer}
 .r-loc svg{width:14px;height:14px}
 .r-meta{font-size:12px;color:var(--sub)}
 .bd{display:inline-block;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
@@ -116,10 +116,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <datalist id="locList"></datalist>
 </div>
 
+<!-- 하단 네비게이션바 메뉴명을 '장볼까요'로 변경하였습니다 [1, 2] -->
 <nav id="nav" class="nav hidden"><div class="nav-in">
   <button data-tab="all" class="on"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>전체</button>
   <button data-tab="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>위치별</button>
-  <button data-tab="todo"><svg viewBox="0 0 24 24"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1.2"/><circle cx="17" cy="19" r="1.2"/></svg>챙길 것<span id="dot" class="dot hidden"></span></button>
+  <button data-tab="todo"><svg viewBox="0 0 24 24"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1.2"/><circle cx="17" cy="19" r="1.2"/></svg>장볼까요<span id="dot" class="dot hidden"></span></button>
   <button id="navAdd" class="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>등록</button>
 </div></nav>
 
@@ -323,7 +324,7 @@ function openEdit(id) {
     ${locChips("eLoc", 6)}
     <div class="line"><span class="lb">남은 수량</span>${stepper("eCount", it.count, 0)}</div>
     <div class="line"><span class="lb">부족 알림 수량</span>${stepper("eMin", it.min, 0)}</div>
-    <div class="hint">남은 수량이 이 숫자 이하가 되면 '챙길 것'에 올라와요. 0이면 다 썼을 때만 올라와요.</div>
+    <div class="hint">남은 수량이 이 숫자 이하가 되면 '장볼까요'에 올라와요. 0이면 다 썼을 때만 올라와요.</div>
     <label class="lb" for="eExp">소비기한 (선택)</label><input id="eExp" class="in" type="date">
     <label class="lb" for="eMemo">메모 (선택)</label><input id="eMemo" class="in" placeholder="예: 개봉일 12/1" autocomplete="off">
     <div class="two"><button id="eDel" class="btn ghost danger">삭제</button><button id="eSave" class="btn">저장</button></div>`);
@@ -340,11 +341,13 @@ function openEdit(id) {
 /* ---------- 목록 그리기 ---------- */
 const row = (i, noLoc) => `
   <div class="row">
-    <button class="r-main" data-act="edit" data-id="${esc(i.id)}">
-      <span class="r-name">${esc(i.name)}${badges(i)}</span>
-      ${noLoc ? "" : `<span class="r-loc">${PIN}${esc(i.loc)}</span>`}
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+      <button class="r-main" data-act="edit" data-id="${esc(i.id)}">
+        <span class="r-name">${esc(i.name)}${badges(i)}</span>
+      </button>
+      ${noLoc ? "" : `<button class="r-loc" data-act="move" data-id="${esc(i.id)}" data-loc="${esc(i.loc)}">${PIN}${esc(i.loc)}</button>`}
       ${metaLine(i)}
-    </button>
+    </div>
     <div class="qty"><button data-act="qty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="qty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
   </div>`;
 
@@ -366,15 +369,23 @@ function render() {
   const list = filtered(), v = $("view");
   if (!allItems.length) { v.innerHTML = `<div class="empty"><p>아직 등록된 물건이 없어요</p><button class="btn small" data-act="new">첫 물건 등록하기</button></div>`; return; }
 
+  // 탭 관련 빈 화면 문구 등을 '장볼까요' 테마에 맞게 수정하였습니다 [1, 2]
   if (tab === "todo") {
     const lows = list.filter(isLow), soon = list.filter(isSoon).sort((a, b) => daysLeft(a.exp) - daysLeft(b.exp));
-    if (!lows.length && !soon.length) { v.innerHTML = `<div class="empty"><p>✅ 지금은 챙길 게 없어요</p></div>`; return; }
+    if (!lows.length && !soon.length) { v.innerHTML = `<div class="empty"><p>✅ 지금은 장볼 게 없어요</p></div>`; return; }
     let h = "";
     if (lows.length) {
-      h += `<div class="gh"><div><b>🛒 사야 할 것</b><span>${lows.length}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
+      h += `<div class="gh"><div><b>🛒 장볼 물건 목록</b><span>${lows.length}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
       lows.forEach(i => { h += `
-        <div class="row"><button class="r-main" data-act="edit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${badges(i)}</span><span class="r-meta">${esc(i.loc)} · 남은 ${i.count}개</span></button>
-        <button class="btn small ghost" data-act="refill" data-id="${esc(i.id)}">채웠어요</button></div>`; });
+        <div class="row">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+            <button class="r-main" data-act="edit" data-id="${esc(i.id)}">
+              <span class="r-name">${esc(i.name)}${badges(i)}</span>
+            </button>
+            <button class="r-loc" data-act="move" data-id="${esc(i.id)}" data-loc="${esc(i.loc)}">${PIN}${esc(i.loc)}</button>
+          </div>
+          <button class="btn small ghost" data-act="refill" data-id="${esc(i.id)}">채웠어요</button>
+        </div>`; });
       h += `</div>`;
     }
     if (soon.length) {
@@ -427,6 +438,15 @@ $("view").addEventListener("click", e => {
   if (a === "recent") { $("search").value = b.dataset.q; render(); }
   if (a === "refill") { const it = allItems.find(i => i.id === id); if (it) ask("채우기", `'${it.name}' 몇 개 채웠나요?`, 1, "number", v => { run(() => updateDoc(doc(db, "items", id), { count: increment(Math.max(1, parseInt(v) || 1)) })); toast("수량을 채웠어요"); }); }
   if (a === "rename") { const old = b.dataset.loc; ask("위치 이름 변경", "새 위치 이름", old, "text", v => { if (v === old) return; run(() => Promise.all(allItems.filter(i => i.loc === old).map(i => updateDoc(doc(db, "items", i.id), { loc: v })))); toast("위치 이름을 바꿨어요"); }); }
+  if (a === "move") {
+    const it = allItems.find(i => i.id === id);
+    if (it) {
+      ask("위치 이동", `'${it.name}' 어디로 이동할까요?`, it.loc, "text", v => {
+        run(() => updateDoc(doc(db, "items", id), { loc: v }));
+        toast("보관 위치를 이동했어요 📍");
+      });
+    }
+  }
 });
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
