@@ -327,8 +327,7 @@ onAuthStateChanged(auth, user => {
   const on = !!user;
   $("lock").classList.toggle("hidden", on);
   ["app", "nav"].forEach(id => $(id).classList.toggle("hidden", !on));
-  if (on) { start(); if (!who()) setTimeout(askWho, 700); } else { if (unsub) { unsub(); unsub = null; } allItems = []; }
-});
+  if (on) { start(); } else { if (unsub) { unsub(); unsub = null; } allItems = []; }
 
 /* ---------- 데이터 ---------- */
 function start() {
