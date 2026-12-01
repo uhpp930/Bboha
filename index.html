@@ -116,7 +116,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <datalist id="locList"></datalist>
 </div>
 
-<!-- 하단 네비게이션바 메뉴명을 '장볼까요'로 변경하였습니다 [1, 2] -->
 <nav id="nav" class="nav hidden"><div class="nav-in">
   <button data-tab="all" class="on"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>전체</button>
   <button data-tab="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>위치별</button>
@@ -289,6 +288,20 @@ function ask(title, label, val, type, cb) {
   const go = () => { const v = el.value.trim(); if (!v) return; closeSheet(); cb(v); };
   $("qGo").onclick = go; el.onkeydown = e => { if (e.key === "Enter") go(); };
 }
+
+// 위치 이동 전용 모달창 함수를 추가하여 기존 등록된 장소 칩을 터치해서 바로 선택할 수 있도록 바꿨습니다 [1, 2]
+function askLoc(title, label, val, cb) {
+  openSheet(title, `
+    <label class="lb" for="qIn">${esc(label)}</label>
+    <input id="qIn" class="in" list="locList" autocomplete="off">
+    ${locChips("qIn", 6)}
+    <button id="qGo" class="btn" style="margin-top: 10px;">확인</button>
+  `);
+  const el = $("qIn"); el.value = val; el.focus(); el.select();
+  const go = () => { const v = el.value.trim(); if (!v) return; closeSheet(); cb(v); };
+  $("qGo").onclick = go; el.onkeydown = e => { if (e.key === "Enter") go(); };
+}
+
 function shareTodo() {
   const lows = allItems.filter(isLow); if (!lows.length) return;
   const text = "🛒 사야 할 것\n" + lows.map(i => `- ${i.name} (${i.count <= 0 ? "다 씀" : "남은 " + i.count + "개"})`).join("\n");
@@ -369,10 +382,28 @@ function render() {
   const list = filtered(), v = $("view");
   if (!allItems.length) { v.innerHTML = `<div class="empty"><p>아직 등록된 물건이 없어요</p><button class="btn small" data-act="new">첫 물건 등록하기</button></div>`; return; }
 
-  // 탭 관련 빈 화면 문구 등을 '장볼까요' 테마에 맞게 수정하였습니다 [1, 2]
   if (tab === "todo") {
     const lows = list.filter(isLow), soon = list.filter(isSoon).sort((a, b) => daysLeft(a.exp) - daysLeft(b.exp));
-    if (!lows.length && !soon.length) { v.innerHTML = `<div class="empty"><p>✅ 지금은 장볼 게 없어요</p></div>`; return; }
+    if (!lows.length && !soon.length) { 
+      v.innerHTML = `
+        <div class="empty">
+          <svg viewBox="0 0 100 100" width="100" height="100" style="display: block; margin: 0 auto 16px;">
+            <circle cx="50" cy="35" r="14" fill="#FFF2EC" stroke="#C88F70" stroke-width="2.5" />
+            <circle cx="40" cy="23" r="5" fill="#FFF2EC" stroke="#C88F70" stroke-width="2.5" />
+            <circle cx="60" cy="23" r="5" fill="#FFF2EC" stroke="#C88F70" stroke-width="2.5" />
+            <circle cx="45" cy="34" r="1.5" fill="#4A3E3D" />
+            <circle cx="55" cy="34" r="1.5" fill="#4A3E3D" />
+            <path d="M48,39 Q50,41 52,39" fill="none" stroke="#4A3E3D" stroke-width="1.5" />
+            <path d="M30,45 H70 L65,70 H35 Z" fill="#FFFDF6" stroke="#C88F70" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="40" cy="78" r="4" fill="#E2B095" stroke="#C88F70" stroke-width="2" />
+            <circle cx="60" cy="78" r="4" fill="#E2B095" stroke="#C88F70" stroke-width="2" />
+            <line x1="22" y1="45" x2="30" y2="45" stroke="#C88F70" stroke-width="2.5" />
+            <path d="M18,40 Q22,40 22,45" fill="none" stroke="#C88F70" stroke-width="2.5" />
+          </svg>
+          <p style="font-weight: bold; color: var(--sub);">모든 물건이 뽀송하게 채워져 있어요! 🧸🛒</p>
+        </div>`; 
+      return; 
+    }
     let h = "";
     if (lows.length) {
       h += `<div class="gh"><div><b>🛒 장볼 물건 목록</b><span>${lows.length}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
@@ -384,7 +415,7 @@ function render() {
             </button>
             <button class="r-loc" data-act="move" data-id="${esc(i.id)}" data-loc="${esc(i.loc)}">${PIN}${esc(i.loc)}</button>
           </div>
-          <button class="btn small ghost" data-act="refill" data-id="${esc(i.id)}">채웠어요</button>
+          <button class="btn small ghost" data-act="refill" data-id="${esc(i.id)}">✨ 채웠어요</button>
         </div>`; });
       h += `</div>`;
     }
@@ -438,10 +469,12 @@ $("view").addEventListener("click", e => {
   if (a === "recent") { $("search").value = b.dataset.q; render(); }
   if (a === "refill") { const it = allItems.find(i => i.id === id); if (it) ask("채우기", `'${it.name}' 몇 개 채웠나요?`, 1, "number", v => { run(() => updateDoc(doc(db, "items", id), { count: increment(Math.max(1, parseInt(v) || 1)) })); toast("수량을 채웠어요"); }); }
   if (a === "rename") { const old = b.dataset.loc; ask("위치 이름 변경", "새 위치 이름", old, "text", v => { if (v === old) return; run(() => Promise.all(allItems.filter(i => i.loc === old).map(i => updateDoc(doc(db, "items", i.id), { loc: v })))); toast("위치 이름을 바꿨어요"); }); }
+  
+  // 위치 이동 이벤트에서도 새로 추가한 askLoc 함수를 활용하여 칩 버튼이 노출되도록 연결했습니다 [1, 2]
   if (a === "move") {
     const it = allItems.find(i => i.id === id);
     if (it) {
-      ask("위치 이동", `'${it.name}' 어디로 이동할까요?`, it.loc, "text", v => {
+      askLoc("위치 이동", `'${it.name}' 어디로 이동할까요?`, it.loc, v => {
         run(() => updateDoc(doc(db, "items", id), { loc: v }));
         toast("보관 위치를 이동했어요 📍");
       });
