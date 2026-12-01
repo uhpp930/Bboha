@@ -67,9 +67,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .nav button.on{color:var(--ac);background:var(--ac-soft)}
 .nav .add{background:var(--ac);color:var(--ac-t)}
 .dot{position:absolute;top:2px;left:calc(50% + 6px);background:var(--warn);color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px}
-.ov{position:fixed;inset:0;background:rgba(10,16,12,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
-.sh{width:100%;max-width:480px;background:var(--sf);border-radius:26px 26px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
-.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.ov{position:fixed;inset:0;background:rgba(10,16,12,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30;overscroll-behavior:contain;touch-action:none}
+.sh{width:100%;max-width:480px;background:var(--sf);border-radius:26px 26px 0 0;padding:0 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;animation:up .22s ease}
+.sh-head{touch-action:none;cursor:grab;margin:0 -20px;padding:10px 20px 2px;user-select:none;-webkit-user-select:none}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .sh h2{margin:0 0 14px;font-size:18px}
 .lb{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:0 0 6px 2px}
 .in{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px;margin-bottom:12px}
@@ -97,6 +98,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .login .in{height:56px;text-align:center;font-size:22px;letter-spacing:6px;font-weight:700}
 .msg{min-height:20px;font-size:13px;color:var(--warn);margin:-4px 0 10px}
 .updated{margin-top:16px;font-size:12px;color:var(--sub)}
+.chip.on{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
+.chip.add{border-style:dashed;color:var(--ac)}
+.addrow{display:flex;gap:8px;margin:0 0 10px}
+.addrow .in{margin:0;flex:1}
+.lp-sel{font-size:14px;font-weight:700;color:var(--ac);margin:2px 2px 14px}
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 </style>
 </head>
 <body>
@@ -123,7 +131,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   </div>
   <div id="view"></div>
   <div class="foot">버전 <span id="verApp"></span> · 사용자 <span id="whoName"></span><button id="whoBtn">변경</button></div>
-  <datalist id="locList"></datalist>
   <datalist id="nameList"></datalist>
 </div>
 
@@ -135,7 +142,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </div></nav>
 
 <div id="upd" class="upd hidden"><span>✨ 새 버전이 있어요</span><button id="updBtn">새로고침</button></div>
-<div id="ov" class="ov hidden"><div class="sh"><div class="grab"></div><h2 id="shT"></h2><div id="shB"></div></div></div>
+<div id="ov" class="ov hidden"><div class="sh" id="sh"><div class="sh-head" id="shHead"><div class="grab"></div><h2 id="shT"></h2></div><div id="shB"></div></div></div>
 <div id="toast" class="toast hidden"></div>
 
 <script type="module">
@@ -144,7 +151,7 @@ import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 코드를 고쳐서 다시 올릴 때마다 이 버전 숫자를 바꿔 주세요. 다른 폰에 '새 버전이 있어요'가 떠요.
-const BUILD = "2026.12.02.1";
+const BUILD = "2026.12.02.2";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -228,21 +235,62 @@ function toast(msg, label, fn) {
   if (label) $("toastBtn").onclick = () => { t.classList.add("hidden"); fn(); };
   toastTimer = setTimeout(() => t.classList.add("hidden"), label ? 6000 : 2400);
 }
-function openSheet(title, html) { $("shT").textContent = title; $("shB").innerHTML = html; $("ov").classList.remove("hidden"); }
-function closeSheet() { $("ov").classList.add("hidden"); $("shB").innerHTML = ""; }
+function openSheet(title, html) {
+  $("shT").textContent = title; $("shB").innerHTML = html;
+  const sh = $("sh"); sh.style.transition = ""; sh.style.transform = ""; sh.scrollTop = 0;
+  $("ov").classList.remove("hidden"); document.documentElement.classList.add("lock");
+}
+function closeSheet() {
+  $("ov").classList.add("hidden"); $("shB").innerHTML = ""; document.documentElement.classList.remove("lock");
+  const sh = $("sh"); sh.style.transition = ""; sh.style.transform = "";
+}
 $("ov").addEventListener("click", e => { if (e.target === $("ov")) closeSheet(); });
 $("shB").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.st) { const el = $(b.dataset.for), min = Number(el.min || 0); el.value = Math.max(min, (parseInt(el.value) || 0) + Number(b.dataset.st)); }
-  if (b.dataset.loc) $(b.dataset.to).value = b.dataset.loc;
   if (b.dataset.who) $("whoIn").value = b.dataset.who;
 });
 const stepper = (id, v, min) => `<div class="step"><button data-st="-1" data-for="${id}">−</button><input id="${id}" type="number" inputmode="numeric" min="${min}" value="${v}"><button data-st="1" data-for="${id}">＋</button></div>`;
-function locCounts() {
-  const m = {}; allItems.forEach(i => { m[i.loc] = (m[i.loc] || 0) + 1; });
-  return Object.keys(m).sort((a, b) => m[b] - m[a] || ko(a, b));
+/* ---------- 보관 위치 고르기: 대분류 칩 > 세부 위치 칩 ---------- */
+function mountPicker(initial) {
+  const el = $("lp");
+  let room = initial ? roomOf(initial) : "", spot = initial ? spotOf(initial) : "", adding = "", exR = [], exS = [];
+  const cnt = {}; allItems.forEach(i => { const r = roomOf(i.loc); cnt[r] = (cnt[r] || 0) + 1; });
+  const rooms = () => [...new Set([...Object.keys(cnt), ...exR, ...(room ? [room] : [])])].sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || ko(a, b));
+  const spots = () => [...new Set([...allItems.filter(i => roomOf(i.loc) === room).map(i => spotOf(i.loc)), ...exS.filter(x => x.r === room).map(x => x.n), ...(spot ? [spot] : [])])].filter(Boolean).sort(ko);
+  const val = () => room ? room + (spot ? " " + spot : "") : "";
+  const chip = (k, t, on) => `<button type="button" class="chip${on ? " on" : ""}" data-lp="${k}" data-v="${esc(t)}">${esc(t)}</button>`;
+  const addBox = k => adding === k ? `<div class="addrow"><input id="lpIn" class="in" maxlength="14" placeholder="${k === "r" ? "예: 작은방" : "예: 펜트리 2단"}" autocomplete="off"><button type="button" class="btn small" data-lp="ok${k}">추가</button></div>` : "";
+  function draw() {
+    el.innerHTML = `
+      <div class="lb">대분류 (방·구역)</div>
+      <div class="chips" style="margin:0 0 10px">${rooms().map(r => chip("r", r, r === room)).join("")}<button type="button" class="chip add" data-lp="add" data-v="r">＋ 추가</button></div>
+      ${addBox("r")}
+      ${room ? `<div class="lb">세부 위치 <span style="font-weight:500">(선택)</span></div>
+      <div class="chips" style="margin:0 0 10px">${spots().map(x => chip("s", x, x === spot)).join("")}<button type="button" class="chip add" data-lp="add" data-v="s">＋ 추가</button></div>
+      ${addBox("s")}` : ""}
+      <div class="lp-sel">${room ? "📍 " + esc(val()) : "대분류를 골라 주세요"}</div>`;
+    const i = $("lpIn"); if (i) i.focus();
+  }
+  function commit() {
+    const i = $("lpIn"); if (!i) return;
+    if (adding === "r") { const n = i.value.replace(/\s+/g, ""); if (n) { exR.push(n); room = n; spot = ""; } }
+    else { const n = i.value.trim().replace(/\s+/g, " "); if (n) { exS.push({ r: room, n }); spot = n; } }
+    adding = "";
+  }
+  el.onclick = e => {
+    const b = e.target.closest("[data-lp]"); if (!b) return;
+    const k = b.dataset.lp, v = b.dataset.v;
+    if (k === "r") { if (room !== v) { room = v; spot = ""; } adding = ""; }
+    else if (k === "s") { spot = spot === v ? "" : v; adding = ""; }
+    else if (k === "add") adding = adding === v ? "" : v;
+    else if (k === "okr" || k === "oks") commit();
+    draw();
+  };
+  el.onkeydown = e => { if (e.key === "Enter" && e.target.id === "lpIn") { e.preventDefault(); commit(); draw(); } };
+  draw();
+  return { get: val, set: l => { room = l ? roomOf(l) : ""; spot = l ? spotOf(l) : ""; adding = ""; draw(); } };
 }
-const locChips = (to, n) => `<div class="chips" style="margin:-2px 0 14px">${locCounts().slice(0, n).map(l => `<button class="chip" data-to="${to}" data-loc="${esc(l)}">${esc(l)}</button>`).join("")}</div>`;
 
 /* ---------- 사용자 이름(이 폰에만 저장) ---------- */
 function updateFoot() { $("whoName").textContent = who() || "미설정"; }
@@ -359,31 +407,13 @@ function ask(title, label, val, type, cb) {
   $("qGo").onclick = go; el.onkeydown = e => { if (e.key === "Enter") go(); };
 }
 
-/* 자주 쓰는 위치를 터치로 바로 선택 + 없을 때만 '위치 추가' */
 function openMoveLoc(item, cb) {
-  const locs = locCounts().sort(ko);
-  const listHtml = locs.length
-    ? `<div class="chips" style="margin:0 0 12px">` + locs.map(l => {
-        const cur = l === item.loc;
-        return `<button type="button" class="chip" data-pick-loc="${esc(l)}" style="${cur ? "border-color:var(--ac);background:var(--ac-soft);color:var(--ac)" : ""}">${esc(l)}${cur ? " (현재)" : ""}</button>`;
-      }).join("") + `</div>`
-    : `<p class="hint" style="margin:0 0 12px">아직 등록된 위치가 없어요.</p>`;
   openSheet("위치 이동", `
-    <div class="lb">${esc(`'${item.name}' 어디로 이동할까요?`)}</div>
-    ${listHtml}
-    <button type="button" id="addNewLocBtn" class="btn ghost small" style="width:100%;margin-top:4px;">＋ 위치 추가</button>
-    <div id="newLocBox" class="hidden" style="margin-top:12px;">
-      <label class="lb" for="newLocIn">새 위치 이름</label>
-      <input id="newLocIn" class="in" placeholder="예: 거실 수납장 1단" autocomplete="off">
-      <button type="button" id="newLocSave" class="btn">이 위치로 이동</button>
-    </div>`);
-  const finish = v => { const clean = String(v || "").trim(); if (!clean) return; closeSheet(); cb(clean); };
-  $("shB").querySelectorAll("[data-pick-loc]").forEach(btn => { btn.onclick = () => finish(btn.dataset.pickLoc); });
-  $("addNewLocBtn").onclick = () => {
-    $("addNewLocBtn").classList.add("hidden"); $("newLocBox").classList.remove("hidden");
-    const inp = $("newLocIn"); inp.focus(); inp.onkeydown = e => { if (e.key === "Enter") finish(inp.value); };
-  };
-  $("newLocSave").onclick = () => finish($("newLocIn").value);
+    <div class="lb" style="margin-bottom:10px">${esc(`'${item.name}' 어디로 옮길까요?`)}</div>
+    <div id="lp"></div>
+    <button id="mvGo" class="btn">이 위치로 이동</button>`);
+  const pk = mountPicker(item.loc);
+  $("mvGo").onclick = () => { const v = pk.get(); if (!v) return toast("대분류를 골라 주세요"); closeSheet(); cb(v); };
 }
 function shareTodo() {
   const lows = allItems.filter(isLow); if (!lows.length) return;
@@ -398,22 +428,21 @@ function openAdd(pref) {
   openSheet("물건 등록", `
     <label class="lb" for="aName">물건 이름</label>
     <input id="aName" class="in" list="nameList" placeholder="예: 기저귀 3단계" autocomplete="off">
-    <label class="lb" for="aLoc">보관 위치</label>
-    <input id="aLoc" class="in" list="locList" placeholder="예: 작은방 펜트리 2단" autocomplete="off">
-    <div class="hint">'방 이름 + 세부 위치'로 쓰면 위치별 화면이 방 단위로 묶여요.</div>
-    ${locChips("aLoc", 8)}
+    <div id="lp"></div>
     <div class="line"><span class="lb">수량</span>${stepper("aCount", 1, 1)}</div>
     <label class="chk"><input type="checkbox" id="aKeep"> 계속 추가하기 (위치는 그대로 두고 이어서 등록)</label>
     <button id="aGo" class="btn">등록하기</button>`);
+  const pk = mountPicker("");
   $("aName").value = pref || ""; if (!pref) $("aName").focus();
   $("aName").oninput = () => {
-    if ($("aLoc").value.trim()) return;
+    if (pk.get()) return;
     const m = allItems.find(i => norm(i.name) === norm($("aName").value));
-    if (m) $("aLoc").value = m.loc;
+    if (m) pk.set(m.loc);
   };
   $("aGo").onclick = () => {
-    const name = $("aName").value.trim(), loc = $("aLoc").value.trim(), count = Math.max(1, parseInt($("aCount").value) || 1), keep = $("aKeep").checked;
-    if (!name || !loc) return toast("이름과 위치를 모두 입력해 주세요");
+    const name = $("aName").value.trim(), loc = pk.get(), count = Math.max(1, parseInt($("aCount").value) || 1), keep = $("aKeep").checked;
+    if (!name) return toast("물건 이름을 입력해 주세요");
+    if (!loc) return toast("대분류(보관 위치)를 골라 주세요");
     addOrMerge(name, loc, count);
     if (keep) { $("aName").value = ""; $("aCount").value = 1; $("aName").focus(); } else closeSheet();
   };
@@ -422,8 +451,7 @@ function openEdit(id) {
   const it = allItems.find(i => i.id === id); if (!it) return;
   openSheet("물품 수정", `
     <label class="lb" for="eName">물건 이름</label><input id="eName" class="in" autocomplete="off">
-    <label class="lb" for="eLoc">보관 위치</label><input id="eLoc" class="in" list="locList" autocomplete="off">
-    ${locChips("eLoc", 6)}
+    <div id="lp"></div>
     <div class="line"><span class="lb">남은 수량</span>${stepper("eCount", it.count, 0)}</div>
     <div class="line"><span class="lb">부족 알림 수량</span>${stepper("eMin", it.min, 0)}</div>
     <div class="hint">남은 수량이 이 숫자 이하가 되면 '장볼까요'에 올라와요. 0이면 다 썼을 때만 올라와요.</div>
@@ -432,11 +460,13 @@ function openEdit(id) {
     <label class="lb" for="eExp">소비기한 (선택)</label><input id="eExp" class="in" type="date">
     <label class="lb" for="eMemo">메모 (선택)</label><input id="eMemo" class="in" placeholder="예: 개봉일 12/1" autocomplete="off">
     <div class="two"><button id="eDel" class="btn ghost danger">삭제</button><button id="eSave" class="btn">저장</button></div>`);
-  $("eName").value = it.name; $("eLoc").value = it.loc; $("eExp").value = it.exp; $("eMemo").value = it.memo;
+  const pk = mountPicker(it.loc);
+  $("eName").value = it.name; $("eExp").value = it.exp; $("eMemo").value = it.memo;
   $("eDel").onclick = () => { closeSheet(); deleteItem(id); };
   $("eSave").onclick = () => {
-    const name = $("eName").value.trim(), loc = $("eLoc").value.trim();
-    if (!name || !loc) return toast("이름과 위치는 비워둘 수 없어요");
+    const name = $("eName").value.trim(), loc = pk.get();
+    if (!name) return toast("이름은 비워둘 수 없어요");
+    if (!loc) return toast("대분류(보관 위치)를 골라 주세요");
     const data = { name, loc, count: Math.max(0, parseInt($("eCount").value) || 0), min: Math.max(0, parseInt($("eMin").value) || 0),
       buy: Math.max(0, parseInt($("eBuy").value) || 0), exp: $("eExp").value || "", memo: $("eMemo").value.trim(), ...stamp(loc !== it.loc ? "이동" : "수정") };
     closeSheet(); upd(id, data); toast("저장했어요");
@@ -477,7 +507,6 @@ function render() {
   document.querySelectorAll(".nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   const todoN = allItems.filter(i => isLow(i) || isSoon(i)).length;
   $("dot").textContent = todoN; $("dot").classList.toggle("hidden", !todoN);
-  $("locList").innerHTML = locCounts().map(l => `<option value="${esc(l)}">`).join("");
   $("nameList").innerHTML = [...new Set(allItems.map(i => i.name))].sort(ko).map(n => `<option value="${esc(n)}">`).join("");
   updateFoot();
 
@@ -561,10 +590,11 @@ $("view").addEventListener("click", e => {
   if (a === "recent") { $("search").value = b.dataset.q; render(); }
   if (a === "rename") {
     const old = b.dataset.loc;
-    ask("위치 이름 변경", "새 위치 이름", old, "text", v => {
-      if (v === old) return;
-      allItems.filter(i => i.loc === old).forEach(i => upd(i.id, { loc: v, ...stamp("이동") }));
-      toast("위치 이름을 바꿨어요");
+    ask("세부 위치 이름 변경", `'${roomOf(old)}'의 세부 위치 이름`, spotOf(old), "text", v => {
+      const nl = roomOf(old) + " " + v.trim().replace(/\s+/g, " ");
+      if (nl === old) return;
+      allItems.filter(i => i.loc === old).forEach(i => upd(i.id, { loc: nl, ...stamp("이동") }));
+      toast("세부 위치 이름을 바꿨어요");
     });
   }
   if (a === "renameRoom") {
@@ -580,6 +610,21 @@ $("view").addEventListener("click", e => {
     if (it) openMoveLoc(it, v => { if (v === it.loc) return; upd(id, { loc: v, ...stamp("이동") }); toast("보관 위치를 이동했어요 📍"); });
   }
 });
+
+/* ---------- 시트를 손잡이/제목 쪽에서 아래로 끌어 닫기 ---------- */
+(() => {
+  const sh = $("sh"), head = $("shHead"); let y0 = null, t0 = 0;
+  head.addEventListener("pointerdown", e => { y0 = e.clientY; t0 = Date.now(); sh.style.transition = "none"; try { head.setPointerCapture(e.pointerId); } catch (x) {} });
+  head.addEventListener("pointermove", e => { if (y0 === null) return; sh.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; });
+  head.addEventListener("pointerup", e => {
+    if (y0 === null) return;
+    const dy = Math.max(0, e.clientY - y0), v = dy / Math.max(1, Date.now() - t0); y0 = null;
+    sh.style.transition = "transform .2s ease";
+    if (dy > 110 || (v > 0.6 && dy > 40)) { sh.style.transform = "translateY(100%)"; setTimeout(closeSheet, 190); }
+    else sh.style.transform = "";
+  });
+  head.addEventListener("pointercancel", () => { y0 = null; sh.style.transition = "transform .2s ease"; sh.style.transform = ""; });
+})();
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
