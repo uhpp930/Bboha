@@ -151,7 +151,7 @@ import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 코드를 고쳐서 다시 올릴 때마다 이 버전 숫자를 바꿔 주세요. 다른 폰에 '새 버전이 있어요'가 떠요.
-const BUILD = "2026.12.02.2";
+const BUILD = "2026.12.02.3";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -328,6 +328,7 @@ onAuthStateChanged(auth, user => {
   $("lock").classList.toggle("hidden", on);
   ["app", "nav"].forEach(id => $(id).classList.toggle("hidden", !on));
   if (on) { start(); } else { if (unsub) { unsub(); unsub = null; } allItems = []; }
+});
 
 /* ---------- 데이터 ---------- */
 function start() {
