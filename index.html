@@ -94,3 +94,391 @@
     <symbol id="baby" viewBox="0 0 120 120">
       <circle cx="60" cy="62" r="42" fill="#EAE0D5" opacity="0.15"/>
       <circle cx="60" cy="60" r="40" fill="#FFF2EC" stroke="#D7A48A" stroke-width="2.5" />
+      <circle cx="34" cy="68" r="8" fill="#FFAAA6" opacity="0.65" />
+      <circle cx="86" cy="68" r="8" fill="#FFAAA6" opacity="0.65" />
+      <circle cx="44" cy="58" r="4.5" fill="#4A3E3D" />
+      <circle cx="45.5" cy="56" r="1.5" fill="#FFF" />
+      <circle cx="76" cy="58" r="4.5" fill="#4A3E3D" />
+      <circle cx="77.5" cy="56" r="1.5" fill="#FFF" />
+      <path d="M40,50 Q44,48 48,50" fill="none" stroke="#D7A48A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M72,50 Q76,48 80,50" fill="none" stroke="#D7A48A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M55,68 Q60,74 65,68" fill="none" stroke="#D84315" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M60,20 Q64,12 60,8 C56,12 56,18 60,20" fill="#E2B095" stroke="#D7A48A" stroke-width="2" />
+      <path d="M54,22 Q52,16 56,14" fill="none" stroke="#D7A48A" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <!-- [암호 입력 화면] -->
+  <div id="lockSection" class="container hidden">
+    <svg viewBox="0 0 120 120" width="95" height="95" style="display:block;margin:0 auto;"><use href="#baby"/></svg>
+    <h1>가족 암호 입력</h1>
+    <input type="password" id="passcode" placeholder="가족 비밀번호" inputmode="numeric" autocomplete="current-password" style="text-align:center;font-size:20px;letter-spacing:5px;font-weight:bold;">
+    <div id="lockMsg" class="msg err"></div>
+    <button id="openBtn" class="main-btn">열기</button>
+  </div>
+
+  <!-- [메인 어플 화면] -->
+  <div id="mainSection" class="container hidden">
+    <svg viewBox="0 0 120 120" width="95" height="95" style="display:block;margin:0 auto;"><use href="#baby"/></svg>
+    <h1>뽀송하우스 물품 정리</h1>
+    <div id="status" class="msg">연결 중…</div>
+    <input type="text" id="itemName" placeholder="예: 기저귀, 젖병, 물티슈">
+    <input type="text" id="itemLoc" list="locList" placeholder="예: 안방 수납장 2단, 싱크대 아래">
+    <datalist id="locList"></datalist>
+
+    <div style="display:flex;gap:10px;">
+      <input type="number" id="itemCount" placeholder="수량" min="1" value="1" style="flex:1;text-align:center;">
+      <button id="addBtn" class="main-btn" style="flex:2;height:50px;padding:0;">✨ 등록하기</button>
+    </div>
+
+    <div class="section-title">🔍 어디 있더라?</div>
+    <input type="text" class="search-box" id="search" placeholder="ㄱㅈㄱ, 물건, 장소, 메모 검색!">
+
+    <div class="tab-container">
+      <button id="btnViewItem" class="tab-btn active">📋 물품별</button>
+      <button id="btnViewLoc" class="tab-btn">📍 위치별</button>
+      <button id="btnViewTodo" class="tab-btn">🛒 챙길 것</button>
+    </div>
+
+    <ul id="itemList"></ul>
+    <div style="text-align:center;"><button id="logoutBtn" class="logout">로그아웃</button></div>
+  </div>
+
+  <!-- [수정 창] -->
+  <div id="sheet" class="sheet hidden">
+    <div class="sheet-card">
+      <h2>✏️ 물품 수정</h2>
+      <label for="sName">물건 이름</label>
+      <input type="text" id="sName">
+      <label for="sLoc">보관 위치</label>
+      <input type="text" id="sLoc" list="locList">
+      <div style="display:flex;gap:10px;">
+        <div style="flex:1;"><label for="sCount">남은 수량</label><input type="number" id="sCount" min="0" style="text-align:center;"></div>
+        <div style="flex:1;"><label for="sMin">부족 알림 수량</label><input type="number" id="sMin" min="0" style="text-align:center;"></div>
+      </div>
+      <div class="hint">남은 수량이 알림 수량 이하가 되면 '챙길 것'에 올라와요. 0이면 다 썼을 때만 올라와요.</div>
+      <label for="sExp">소비기한 (선택)</label>
+      <input type="date" id="sExp">
+      <label for="sMemo">메모 (선택)</label>
+      <input type="text" id="sMemo" placeholder="예: 3단계, 개봉일 12/1">
+      <div style="display:flex;gap:10px;">
+        <button id="sCancel" class="main-btn" style="flex:1;margin:0;background:#FFF3E0;color:#8D7060;box-shadow:none;">취소</button>
+        <button id="sSave" class="main-btn" style="flex:2;margin:0;">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
+      authDomain: "bbosong-house.firebaseapp.com",
+      projectId: "bbosong-house",
+      storageBucket: "bbosong-house.appspot.com",
+      messagingSenderId: "572222795540",
+      appId: "1:572222795540:web:e9a28e1d67066f19789c01"
+    };
+    const FAMILY_EMAIL = "family@bbosong-house.app";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+    const itemsCol = collection(db, "items");
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const norm = s => String(s).toLowerCase().replace(/\s/g, "");
+    let allItems = [], viewMode = "item", unsub = null, editId = null, toastTimer = null;
+    const SOON = 14; // 소비기한이 이 일수 이내면 '임박'
+
+    function getChosung(str) {
+      const cho = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+      let r = "";
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i) - 44032;
+        r += (code > -1 && code < 11172) ? cho[Math.floor(code / 588)] : str.charAt(i);
+      }
+      return r.toLowerCase().replace(/\s/g, "");
+    }
+
+    /* ---------- 알림 메시지 ---------- */
+    function toast(msg, label, fn) {
+      const t = $("toast"); clearTimeout(toastTimer);
+      t.innerHTML = `<span>${esc(msg)}</span>` + (label ? `<button id="toastBtn">${esc(label)}</button>` : "");
+      t.classList.remove("hidden");
+      if (label) $("toastBtn").onclick = () => { t.classList.add("hidden"); fn(); };
+      toastTimer = setTimeout(() => t.classList.add("hidden"), label ? 6000 : 2500);
+    }
+
+    /* ---------- 로그인 ---------- */
+    async function checkPasscode() {
+      const pw = $("passcode").value;
+      if (!pw) return;
+      $("openBtn").disabled = true; $("lockMsg").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, FAMILY_EMAIL, pw);
+        $("passcode").value = "";
+      } catch (e) {
+        const c = e.code || "";
+        $("lockMsg").textContent =
+          (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found") ? "비밀번호가 다릅니다! 😢" :
+          c === "auth/network-request-failed" ? "인터넷 연결을 확인해 주세요." :
+          c === "auth/too-many-requests" ? "너무 많이 틀렸어요. 잠시 후 다시 시도해 주세요." : "로그인하지 못했어요. (" + c + ")";
+        $("passcode").value = "";
+      }
+      $("openBtn").disabled = false;
+    }
+    $("openBtn").addEventListener("click", checkPasscode);
+    $("passcode").addEventListener("keydown", e => { if (e.key === "Enter") checkPasscode(); });
+    $("logoutBtn").addEventListener("click", () => signOut(auth));
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        $("lockSection").classList.add("hidden");
+        $("mainSection").classList.remove("hidden");
+        startListening();
+      } else {
+        if (unsub) { unsub(); unsub = null; }
+        allItems = [];
+        $("mainSection").classList.add("hidden");
+        $("lockSection").classList.remove("hidden");
+      }
+    });
+
+    /* ---------- 데이터 ---------- */
+    function startListening() {
+      if (unsub) return;
+      unsub = onSnapshot(itemsCol, snapshot => {
+        allItems = snapshot.docs.map(d => {
+          const x = d.data() || {};
+          return {
+            id: d.id, name: String(x.name || ""), loc: String(x.loc || ""),
+            count: x.count == null ? 1 : Math.max(0, Number(x.count) || 0),
+            min: Math.max(0, Number(x.min) || 0), exp: String(x.exp || ""), memo: String(x.memo || "")
+          };
+        }).filter(i => i.name).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+        const s = $("status"); s.className = "msg";
+        s.textContent = snapshot.metadata.fromCache ? "오프라인 · 저장된 목록을 보고 있어요" : "가족과 실시간 공유 중 · 물건 " + allItems.length + "개";
+        renderList();
+      }, () => {
+        const s = $("status"); s.className = "msg err";
+        s.textContent = "목록을 불러오지 못했어요. 권한 설정(규칙)을 확인해 주세요.";
+      });
+    }
+    function run(fn) {
+      Promise.resolve().then(fn).catch(() => {
+        const s = $("status"); s.className = "msg err";
+        s.textContent = "저장하지 못했어요. 인터넷과 권한을 확인해 주세요.";
+      });
+    }
+
+    /* ---------- 계산 ---------- */
+    function daysLeft(exp) {
+      if (!exp) return null;
+      const [y, m, d] = exp.split("-").map(Number);
+      if (!y) return null;
+      const t = new Date(), today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+      return Math.round((new Date(y, m - 1, d) - today) / 86400000);
+    }
+    const isLow = i => i.count <= 0 || (i.min > 0 && i.count <= i.min);
+    const isSoon = i => { const d = daysLeft(i.exp); return d !== null && d <= SOON; };
+    function badges(i) {
+      let h = "";
+      if (i.count <= 0) h += `<span class="badge b-low">다 썼어요</span>`;
+      else if (isLow(i)) h += `<span class="badge b-low">부족</span>`;
+      const d = daysLeft(i.exp);
+      if (d !== null && d < 0) h += `<span class="badge b-low">기한 지남</span>`;
+      else if (d !== null && d <= SOON) h += `<span class="badge b-exp">D-${d}</span>`;
+      return h;
+    }
+    function metaLine(i) {
+      const p = [];
+      if (i.exp) p.push("⏰ ~" + i.exp.replaceAll("-", "."));
+      if (i.memo) p.push("📝 " + esc(i.memo));
+      return p.length ? `<div class="meta">${p.join(" · ")}</div>` : "";
+    }
+
+    /* ---------- 동작 ---------- */
+    function changeQty(id, change) {
+      const it = allItems.find(i => i.id === id);
+      if (!it || it.count + change < 0) return;
+      run(() => updateDoc(doc(db, "items", id), { count: increment(change) }));
+    }
+    function deleteItem(id) {
+      const it = allItems.find(i => i.id === id);
+      if (!it) return;
+      run(() => deleteDoc(doc(db, "items", id)));
+      toast(`'${it.name}' 삭제했어요`, "되돌리기", () =>
+        run(() => addDoc(itemsCol, { name: it.name, loc: it.loc, count: it.count, min: it.min, exp: it.exp, memo: it.memo, createdAt: new Date() })));
+    }
+    function addItem() {
+      const name = $("itemName").value.trim(), loc = $("itemLoc").value.trim();
+      const count = Math.max(1, parseInt($("itemCount").value) || 1);
+      if (!name || !loc) return toast("물건 이름과 보관 위치를 모두 입력해 주세요!");
+      const dup = allItems.find(i => norm(i.name) === norm(name) && norm(i.loc) === norm(loc));
+      $("itemName").value = ""; $("itemLoc").value = ""; $("itemCount").value = "1";
+      if (dup) { run(() => updateDoc(doc(db, "items", dup.id), { count: increment(count) })); toast(`이미 있어서 수량을 ${count}개 더했어요`); }
+      else { run(() => addDoc(itemsCol, { name, loc, count, min: 0, exp: "", memo: "", createdAt: new Date() })); toast("등록했어요 ✨"); }
+    }
+    function copyTodo() {
+      const lows = allItems.filter(isLow);
+      if (!lows.length) return;
+      const text = "🛒 사야 할 것\n" + lows.map(i => `- ${i.name} (${i.count <= 0 ? "다 씀" : "남은 " + i.count + "개"})`).join("\n");
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+        .then(() => toast("목록을 복사했어요. 메모나 메신저에 붙여넣으세요"))
+        .catch(() => toast("복사하지 못했어요"));
+    }
+
+    /* ---------- 수정 창 ---------- */
+    function openSheet(id) {
+      const it = allItems.find(i => i.id === id);
+      if (!it) return;
+      editId = id;
+      $("sName").value = it.name; $("sLoc").value = it.loc; $("sCount").value = it.count;
+      $("sMin").value = it.min; $("sExp").value = it.exp; $("sMemo").value = it.memo;
+      $("sheet").classList.remove("hidden");
+    }
+    function closeSheet() { $("sheet").classList.add("hidden"); editId = null; }
+    $("sCancel").addEventListener("click", closeSheet);
+    $("sheet").addEventListener("click", e => { if (e.target === $("sheet")) closeSheet(); });
+    $("sSave").addEventListener("click", () => {
+      const name = $("sName").value.trim(), loc = $("sLoc").value.trim();
+      if (!name || !loc) return toast("이름과 위치는 비워둘 수 없어요");
+      const data = {
+        name, loc, count: Math.max(0, parseInt($("sCount").value) || 0), min: Math.max(0, parseInt($("sMin").value) || 0),
+        exp: $("sExp").value || "", memo: $("sMemo").value.trim()
+      };
+      const id = editId; closeSheet();
+      run(() => updateDoc(doc(db, "items", id), data));
+      toast("저장했어요");
+    });
+
+    /* ---------- 화면 ---------- */
+    const HEART = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FB8C00" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#FFF2CC"/></svg>`;
+    const PIN = (n, c) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    const qtyBtns = (i, small) => {
+      const st = small ? ' style="width:24px;height:24px;font-size:13px;"' : "";
+      return `<button class="qty-btn"${st} data-act="qty" data-d="-1" data-id="${esc(i.id)}">-</button><button class="qty-btn"${st} data-act="qty" data-d="1" data-id="${esc(i.id)}">+</button>`;
+    };
+
+    function renderList() {
+      const ul = $("itemList");
+      const todoN = allItems.filter(i => isLow(i) || isSoon(i)).length;
+      $("btnViewTodo").innerHTML = "🛒 챙길 것" + (todoN ? `<span class="badge b-low">${todoN}</span>` : "");
+      $("locList").innerHTML = [...new Set(allItems.map(i => i.loc))].sort((a, b) => a.localeCompare(b, "ko")).map(l => `<option value="${esc(l)}">`).join("");
+
+      const q = norm($("search").value);
+      const list = allItems.filter(i => {
+        const n = norm(i.name), l = norm(i.loc), m = norm(i.memo);
+        return n.includes(q) || l.includes(q) || m.includes(q) || getChosung(n).includes(q) || getChosung(l).includes(q);
+      });
+      let html = "";
+
+      if (viewMode === "todo") {
+        const lows = list.filter(isLow);
+        const soon = list.filter(isSoon).sort((a, b) => daysLeft(a.exp) - daysLeft(b.exp));
+        if (!lows.length && !soon.length) { ul.innerHTML = `<li class="ok-empty">✅ 지금은 챙길 게 없어요</li>`; return; }
+        if (lows.length) {
+          html += `<li><div class="sec-head"><span>🛒 사야 할 것 (${lows.length})</span><button class="action-btn" data-act="copy">📋 목록 복사</button></div>`;
+          lows.forEach(i => {
+            html += `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;">
+              <div><div style="font-size:14px;font-weight:bold;">${esc(i.name)}${badges(i)}</div><div class="meta">${esc(i.loc)} · 남은 ${i.count}개</div></div>
+              <div style="display:flex;gap:6px;">${qtyBtns(i, true)}</div></div>`;
+          });
+          html += `</li>`;
+        }
+        if (soon.length) {
+          html += `<li><div class="sec-head"><span>⏰ 소비기한 임박 (${soon.length})</span></div>`;
+          soon.forEach(i => {
+            html += `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;">
+              <div><div style="font-size:14px;font-weight:bold;">${esc(i.name)}${badges(i)}</div><div class="meta">${esc(i.loc)} · ~${esc(i.exp.replaceAll("-", "."))}</div></div>
+              <button class="action-btn" data-act="edit" data-id="${esc(i.id)}">✏️ 수정</button></div>`;
+          });
+          html += `</li>`;
+        }
+        ul.innerHTML = html; return;
+      }
+
+      if (!list.length) {
+        ul.innerHTML = `<li style="text-align:center;color:#9E8575;font-size:14px;">${allItems.length ? "검색 결과가 없어요" : "아직 등록된 물건이 없어요. 위에서 첫 물건을 등록해 보세요!"}</li>`;
+        return;
+      }
+      if (viewMode === "item") {
+        list.forEach(i => {
+          html += `
+            <li>
+              <div class="item-header">
+                <span class="item-name">${HEART}<span>${esc(i.name)}${badges(i)}</span></span>
+                <span class="item-loc">${PIN(14, "#9E8575")}${esc(i.loc)}</span>
+              </div>
+              ${metaLine(i)}
+              <div class="control-row">
+                <div class="qty-box">
+                  <button class="qty-btn" data-act="qty" data-d="-1" data-id="${esc(i.id)}">-</button>
+                  <span class="qty-num">${i.count}개</span>
+                  <button class="qty-btn" data-act="qty" data-d="1" data-id="${esc(i.id)}">+</button>
+                </div>
+                <div class="action-box">
+                  <button class="action-btn" data-act="edit" data-id="${esc(i.id)}">✏️ 수정</button>
+                  <button class="action-btn del" data-act="del" data-id="${esc(i.id)}">🗑️ 삭제</button>
+                </div>
+              </div>
+            </li>`;
+        });
+      } else {
+        const grouped = {};
+        list.forEach(i => { (grouped[i.loc] = grouped[i.loc] || []).push(i); });
+        Object.keys(grouped).sort((a, b) => a.localeCompare(b, "ko")).forEach(loc => {
+          let inner = "";
+          grouped[loc].forEach(i => {
+            const id = esc(i.id);
+            inner += `
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:4px 0;gap:6px;">
+                <span style="font-size:14px;font-weight:bold;color:#5D524F;">🧸 ${esc(i.name)} (${i.count}개)${badges(i)}</span>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  ${qtyBtns(i, true)}
+                  <button class="action-btn" style="padding:2px 6px;font-size:11px;" data-act="edit" data-id="${id}">수정</button>
+                  <button class="action-btn del" style="padding:2px 6px;font-size:11px;" data-act="del" data-id="${id}">삭제</button>
+                </div>
+              </div>`;
+          });
+          html += `
+            <li style="align-items:flex-start;gap:10px;">
+              <span class="item-loc" style="font-size:15px;color:#FB8C00;border-bottom:1.5px solid #FFF3E0;width:100%;padding-bottom:6px;">${PIN(16, "#FB8C00")}${esc(loc)}</span>
+              <div style="width:100%;padding-left:4px;">${inner}</div>
+            </li>`;
+        });
+      }
+      ul.innerHTML = html;
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      $("btnViewItem").className = mode === "item" ? "tab-btn active" : "tab-btn";
+      $("btnViewLoc").className = mode === "loc" ? "tab-btn active" : "tab-btn";
+      $("btnViewTodo").className = mode === "todo" ? "tab-btn active" : "tab-btn";
+      renderList();
+    }
+    $("btnViewItem").addEventListener("click", () => setViewMode("item"));
+    $("btnViewLoc").addEventListener("click", () => setViewMode("loc"));
+    $("btnViewTodo").addEventListener("click", () => setViewMode("todo"));
+    $("search").addEventListener("input", renderList);
+    $("addBtn").addEventListener("click", addItem);
+    $("itemList").addEventListener("click", e => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      const id = b.dataset.id, act = b.dataset.act;
+      if (act === "qty") changeQty(id, Number(b.dataset.d));
+      if (act === "edit") openSheet(id);
+      if (act === "del") deleteItem(id);
+      if (act === "copy") copyTodo();
+    });
+
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  </script>
+</body>
+</html>
