@@ -1,5 +1,5 @@
-const V = "bbosong-house-v1";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const V = "bbosong-house-v2";
+const SHELL = ["./", "./index.html", "./manifest.json", "./IMG_8122.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)));
