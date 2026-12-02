@@ -103,6 +103,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .addrow{display:flex;gap:8px;margin:0 0 10px}
 .addrow .in{margin:0;flex:1}
 .lp-sel{font-size:14px;font-weight:700;color:var(--ac);margin:2px 2px 14px}
+.r-act{display:flex;gap:8px;margin-top:6px}
+.r-act button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:10px;padding:5px 11px;font-size:12px;font-weight:700}
+.r-act .del{color:var(--warn)}
 html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 </style>
@@ -151,7 +154,7 @@ import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 코드를 고쳐서 다시 올릴 때마다 이 버전 숫자를 바꿔 주세요. 다른 폰에 '새 버전이 있어요'가 떠요.
-const BUILD = "2026.12.02.3";
+const BUILD = "2026.12.02.4";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -480,6 +483,7 @@ const row = (i, noLoc) => `
       <button class="r-main" data-act="edit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${badges(i)}</span></button>
       ${noLoc ? "" : `<button class="r-loc" data-act="move" data-id="${esc(i.id)}">${PIN}${esc(i.loc)}</button>`}
       ${metaLine(i)}
+      <div class="r-act"><button data-act="move" data-id="${esc(i.id)}">📍 이동</button><button class="del" data-act="del" data-id="${esc(i.id)}">🗑 삭제</button></div>
     </div>
     <div class="qty"><button data-act="qty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="qty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
   </div>`;
@@ -584,6 +588,7 @@ $("view").addEventListener("click", e => {
   const a = b.dataset.act, id = b.dataset.id;
   if (a === "qty") changeQty(id, Number(b.dataset.d));
   if (a === "edit") openEdit(id);
+  if (a === "del") deleteItem(id);
   if (a === "new") openAdd(b.dataset.q || "");
   if (a === "share") shareTodo();
   if (a === "refill") refill(id);
