@@ -15,6 +15,7 @@
 :root{--bg:#EDF1EA;--sf:#FBFCFA;--ink:#1F2B25;--sub:#6A786F;--line:#DDE4DB;--ac:#2F6B52;--ac-t:#fff;--ac-soft:#DCEBE2;--warn:#D6451F;--warn-soft:#FBE3DB;--sun:#7A5A00;--sun-soft:#F6E6B4}
 :root[data-palette="peach"]{--bg:#FBF3E8;--sf:#FFFDF9;--ink:#31251D;--sub:#7D695B;--line:#EEDFD0;--ac:#C96A42;--ac-t:#fff;--ac-soft:#FBE4D8}
 :root[data-palette="wood"]{--bg:#F2ECE4;--sf:#FCF9F5;--ink:#29211B;--sub:#74665B;--line:#E1D7CC;--ac:#7A5438;--ac-t:#fff;--ac-soft:#EAE0D5}
+:root[data-palette="ocean"]{--bg:#EBF4F8;--sf:#F9FCFE;--ink:#162A36;--sub:#5B7485;--line:#D3E4EE;--ac:#1B769E;--ac-t:#fff;--ac-soft:#D6ECF6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101613;--sf:#18211C;--ink:#E6EEE8;--sub:#92A398;--line:#27332C;--ac:#7CCBA1;--ac-t:#0E1A13;--ac-soft:#1F3A2C;--warn:#FF8A66;--warn-soft:#3A2119;--sun:#F2CF6B;--sun-soft:#3A3114}}
 :root[data-theme="dark"]{--bg:#101613;--sf:#18211C;--ink:#E6EEE8;--sub:#92A398;--line:#27332C;--ac:#7CCBA1;--ac-t:#0E1A13;--ac-soft:#1F3A2C;--warn:#FF8A66;--warn-soft:#3A2119;--sun:#F2CF6B;--sun-soft:#3A3114}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -23,17 +24,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hidden{display:none!important}
 .wrap{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
-.brand{display:inline-flex;align-items:center;gap:8px;font-size:25px;margin:0;font-weight:900;letter-spacing:-.035em;color:var(--ink)}
-.brand::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block;transform:translateY(-2px)}
-.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin-top:2px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;margin:4px 0 12px;gap:8px}
+.brand-pill{display:inline-flex;align-items:center;gap:8px;background:var(--sf);border:1.5px solid var(--line);border-radius:16px;padding:6px 13px 6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.brand-mark{width:28px;height:28px;border-radius:10px;background:var(--ac);color:var(--ac-t);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-mark svg{width:17px;height:17px;stroke-width:2.3}
+.brand{font-size:21px;margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.1;color:var(--ink)}
+.brand em{font-style:normal;color:var(--ac)}
+.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin:6px 0 0 2px}
 .top small.err{color:var(--warn)}
+.top-r{display:flex;align-items:center;flex-shrink:0}
 .ibtn{background:var(--sf);border:1px solid var(--line);color:var(--ink);border-radius:12px;height:36px;min-width:36px;padding:0 10px;font-size:13px;font-weight:700;margin-left:6px}
-.ddays{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.dday{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left}
-.dday small{display:block;font-size:11px;color:var(--sub);font-weight:700}
-.dday span{display:block;font-size:13px;font-weight:700;margin-top:1px}
-.dday b{font-size:16px;font-weight:900;color:var(--ac);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ddays{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.dday{display:inline-flex;align-items:center;gap:5px;background:var(--sf);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--sub)}
+.dday b{color:var(--ac);font-weight:900;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
 .stat{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
 .stat b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
@@ -48,6 +51,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .chip{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
 .chip.on{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
 .chip.add{border-style:dashed;color:var(--ac)}
+.chip.go{border-color:var(--ac);background:var(--ac-soft);color:var(--ac);font-weight:800}
 .cap{font-size:13px;color:var(--sub);margin:16px 4px 8px;font-weight:600}
 .list{background:var(--sf);border-radius:20px;border:1px solid var(--line);padding:0 16px}
 .row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
@@ -139,15 +143,18 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <div id="app" class="wrap hidden">
   <div class="top">
     <div>
-      <h1 class="brand">뽀송하우스</h1>
+      <div class="brand-pill">
+        <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z"/><path d="M9.5 21.5v-6h5v6"/></svg></span>
+        <h1 class="brand">뽀송<em>하우스</em></h1>
+      </div>
+      <div class="ddays" id="ddays"></div>
       <small id="status">연결 중…</small>
     </div>
-    <div>
+    <div class="top-r">
       <button id="themeSheetBtn" class="ibtn">색테마</button>
       <button id="modeBtn" class="ibtn" aria-label="밝기 모드">◐</button>
     </div>
   </div>
-  <div class="ddays" id="ddays"></div>
   <div class="stats" id="stats"></div>
   <div class="hero">
     <input id="search" class="sr" type="search" placeholder="뭘 찾으세요? (ㄱㅈㄱ도 돼요)" autocomplete="off" enterkeyhint="search">
@@ -176,7 +183,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const BUILD = "2026.12.04.2";
+const BUILD = "2026.12.04.3";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -243,9 +250,10 @@ $("updBtn").onclick = () => location.reload();
 
 /* ---------- 테마 (색테마 + 밝기 모드) ---------- */
 const PALETTES = {
-  sage: "뽀송 세이지",
-  peach: "크림 피치",
-  wood: "웜 코지"
+  sage: "🌿 뽀송 세이지",
+  peach: "🍑 크림 피치",
+  wood: "🪵 웜 코지",
+  ocean: "🌊 여름 쿨블루"
 };
 function applyTheme() {
   const p = ls.get("bb-palette") || "sage";
@@ -279,21 +287,21 @@ $("themeSheetBtn").onclick = () => {
       ls.set("bb-palette", btn.dataset.pal);
       applyTheme();
       closeSheet();
-      toast(`'${PALETTES[btn.dataset.pal]}' 테마로 바꿨어요`);
+      toast(`${PALETTES[btn.dataset.pal]} 테마로 바꿨어요`);
     };
   });
 };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 applyTheme();
 
-/* ---------- 디데이 2개 (아기 · 결혼 기념일) ---------- */
+/* ---------- 슬림 디데이 2개 (아기 · 결혼 기념일) ---------- */
 function getDDays() {
   try { return JSON.parse(ls.get("bb-ddays") || "{}"); } catch { return {}; }
 }
 function formatDday(dateStr) {
-  if (!dateStr) return "날짜 설정";
+  if (!dateStr) return "설정";
   const [y, m, d] = dateStr.split("-").map(Number);
-  if (!y) return "날짜 설정";
+  if (!y) return "설정";
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const target = new Date(y, m - 1, d);
@@ -325,14 +333,8 @@ function openDdayEdit(key, label) {
 function renderDdays() {
   const d = getDDays();
   $("ddays").innerHTML = `
-    <button type="button" class="dday" data-dd="baby" data-label="아기">
-      <div><small>아기 디데이</small><span>${d.baby ? esc(d.baby.replaceAll("-", ".")) : "터치해서 설정"}</span></div>
-      <b>${esc(formatDday(d.baby))}</b>
-    </button>
-    <button type="button" class="dday" data-dd="wedding" data-label="결혼 기념일">
-      <div><small>결혼 기념일</small><span>${d.wedding ? esc(d.wedding.replaceAll("-", ".")) : "터치해서 설정"}</span></div>
-      <b>${esc(formatDday(d.wedding))}</b>
-    </button>`;
+    <button type="button" class="dday" data-dd="baby" data-label="아기">👶 <b>${esc(formatDday(d.baby))}</b></button>
+    <button type="button" class="dday" data-dd="wedding" data-label="결혼 기념일">💍 <b>${esc(formatDday(d.wedding))}</b></button>`;
 }
 $("ddays").addEventListener("click", e => {
   const b = e.target.closest("[data-dd]");
@@ -673,10 +675,12 @@ const filtered = () => { const q = norm($("search").value); return allItems.filt
 function renderFood() {
   const v = $("view"), raw = $("search").value.trim(), q = norm(raw);
   const list = allFoods.filter(i => matchQuery(i, q));
-  if (!allFoods.length) { v.innerHTML = `<div class="empty"><p>식료품을 등록해 보세요<br>위치 없이 개수만 관리해요</p><button class="btn small" data-act="fnew">첫 식료품 등록하기</button></div>`; return; }
-  if (!list.length) { v.innerHTML = `<div class="empty"><p>‘${esc(raw)}’ 식료품이 없어요</p><button class="btn small" data-act="fnew" data-q="${esc(raw)}">이 이름으로 등록하기</button></div>`; return; }
+  const outAll = allFoods.filter(i => i.count <= 0).length;
+  const goChip = `<div class="chips"><button type="button" class="chip go" data-act="goTodo">🛒 장봐야지${outAll ? ` (${outAll})` : ""} →</button></div>`;
+  if (!allFoods.length) { v.innerHTML = `${goChip}<div class="empty"><p>식료품을 등록해 보세요<br>위치 없이 개수만 관리해요</p><button class="btn small" data-act="fnew">첫 식료품 등록하기</button></div>`; return; }
+  if (!list.length) { v.innerHTML = `${goChip}<div class="empty"><p>‘${esc(raw)}’ 식료품이 없어요</p><button class="btn small" data-act="fnew" data-q="${esc(raw)}">이 이름으로 등록하기</button></div>`; return; }
   const out = list.filter(i => i.count <= 0), rest = list.filter(i => i.count > 0);
-  let h = "";
+  let h = goChip;
   if (out.length) h += `<div class="gh"><div><b>🛒 다 먹은 것</b><span>${out.length}개</span></div><button class="tx" data-act="fshare">공유하기</button></div><div class="list">${out.map(frow).join("")}</div>`;
   if (rest.length) h += `<div class="gh"><div><b>🍎 식료품</b><span>${rest.length}개</span></div></div><div class="list">${rest.map(frow).join("")}</div>`;
   v.innerHTML = h;
@@ -769,6 +773,7 @@ $("navAdd").onclick = () => tab === "food" ? openAddFood("") : openAdd("");
 $("view").addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
+  if (a === "goTodo") switchTab("todo");
   if (a === "qty") changeQty(id, Number(b.dataset.d));
   if (a === "fqty") foodQty(id, Number(b.dataset.d));
   if (a === "fedit") openEditFood(id);
