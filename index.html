@@ -13,6 +13,8 @@
 <title>뽀송하우스</title>
 <style>
 :root{--bg:#EDF1EA;--sf:#FBFCFA;--ink:#1F2B25;--sub:#6A786F;--line:#DDE4DB;--ac:#2F6B52;--ac-t:#fff;--ac-soft:#DCEBE2;--warn:#D6451F;--warn-soft:#FBE3DB;--sun:#7A5A00;--sun-soft:#F6E6B4}
+:root[data-palette="peach"]{--bg:#FBF3E8;--sf:#FFFDF9;--ink:#31251D;--sub:#7D695B;--line:#EEDFD0;--ac:#C96A42;--ac-t:#fff;--ac-soft:#FBE4D8}
+:root[data-palette="wood"]{--bg:#F2ECE4;--sf:#FCF9F5;--ink:#29211B;--sub:#74665B;--line:#E1D7CC;--ac:#7A5438;--ac-t:#fff;--ac-soft:#EAE0D5}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101613;--sf:#18211C;--ink:#E6EEE8;--sub:#92A398;--line:#27332C;--ac:#7CCBA1;--ac-t:#0E1A13;--ac-soft:#1F3A2C;--warn:#FF8A66;--warn-soft:#3A2119;--sun:#F2CF6B;--sun-soft:#3A3114}}
 :root[data-theme="dark"]{--bg:#101613;--sf:#18211C;--ink:#E6EEE8;--sub:#92A398;--line:#27332C;--ac:#7CCBA1;--ac-t:#0E1A13;--ac-soft:#1F3A2C;--warn:#FF8A66;--warn-soft:#3A2119;--sun:#F2CF6B;--sun-soft:#3A3114}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -21,11 +23,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hidden{display:none!important}
 .wrap{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 16px}
-.top h1{font-size:23px;margin:0;font-weight:800;letter-spacing:-.02em}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:25px;margin:0;font-weight:900;letter-spacing:-.035em;color:var(--ink)}
+.brand::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block;transform:translateY(-2px)}
 .top small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin-top:2px}
 .top small.err{color:var(--warn)}
-.ibtn{background:none;border:1px solid var(--line);color:var(--sub);border-radius:12px;height:36px;min-width:36px;padding:0 10px;font-size:13px;margin-left:6px}
+.ibtn{background:var(--sf);border:1px solid var(--line);color:var(--ink);border-radius:12px;height:36px;min-width:36px;padding:0 10px;font-size:13px;font-weight:700;margin-left:6px}
+.ddays{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.dday{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left}
+.dday small{display:block;font-size:11px;color:var(--sub);font-weight:700}
+.dday span{display:block;font-size:13px;font-weight:700;margin-top:1px}
+.dday b{font-size:16px;font-weight:900;color:var(--ac);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.stat{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.stat span{font-size:11px;color:var(--sub);font-weight:700}
+.stat.warn b{color:var(--warn)}
 .hero{position:relative}
 .sr{width:100%;height:60px;border-radius:20px;border:2px solid var(--ink);background:var(--sf);color:var(--ink);padding:0 52px 0 20px;font-size:18px;font-weight:600}
 .sr::placeholder{color:var(--sub);font-weight:500}
@@ -33,6 +46,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .clr{position:absolute;right:8px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--ac-soft);color:var(--ac);font-size:18px;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
 .chip{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.chip.on{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
+.chip.add{border-style:dashed;color:var(--ac)}
 .cap{font-size:13px;color:var(--sub);margin:16px 4px 8px;font-weight:600}
 .list{background:var(--sf);border-radius:20px;border:1px solid var(--line);padding:0 16px}
 .row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
@@ -40,9 +55,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .r-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .r-main{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:none;border:0;padding:0;text-align:left}
 .r-name{font-weight:700;font-size:16px}
-.r-loc{display:inline-flex;align-items:center;gap:4px;background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:3px 11px 3px 8px;font-size:14px;font-weight:700;border:none;cursor:pointer}
+.r-loc{display:inline-flex;align-items:center;gap:4px;background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:3px 11px 3px 8px;font-size:14px;font-weight:700;border:0}
 .r-loc svg{width:14px;height:14px}
 .r-meta{font-size:12px;color:var(--sub)}
+.r-act{display:flex;gap:8px;margin-top:4px}
+.r-act button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700}
+.r-act .del{color:var(--warn)}
 .bd{display:inline-block;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
 .bd.low{background:var(--warn-soft);color:var(--warn)}
 .bd.soon{background:var(--sun-soft);color:var(--sun)}
@@ -88,7 +106,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .toast button{background:none;border:0;color:var(--ac);font-weight:800;padding:0;filter:brightness(1.4)}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ac);color:var(--ac-t);padding:10px 12px 10px 16px;border-radius:16px;display:flex;gap:12px;align-items:center;font-size:14px;font-weight:700;z-index:35;max-width:92vw;white-space:nowrap}
 .upd button{background:var(--ac-t);color:var(--ac);border:0;border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px}
-.foot{margin:28px 0 0;text-align:center;font-size:12px;color:var(--sub);line-height:1.9}
+.foot{margin:28px 0 0;text-align:center;font-size:12px;color:var(--sub)}
 .foot button{background:none;border:0;color:var(--ac);font-weight:700;font-size:12px;padding:2px 4px}
 .login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center}
 .login .box{width:100%;max-width:340px}
@@ -98,22 +116,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .login .in{height:56px;text-align:center;font-size:22px;letter-spacing:6px;font-weight:700}
 .msg{min-height:20px;font-size:13px;color:var(--warn);margin:-4px 0 10px}
 .updated{margin-top:16px;font-size:12px;color:var(--sub)}
-.chip.on{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
-.chip.add{border-style:dashed;color:var(--ac)}
 .addrow{display:flex;gap:8px;margin:0 0 10px}
 .addrow .in{margin:0;flex:1}
 .lp-sel{font-size:14px;font-weight:700;color:var(--ac);margin:2px 2px 14px}
-.r-act{display:flex;gap:8px;margin-top:6px}
-.r-act button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:10px;padding:5px 11px;font-size:12px;font-weight:700}
-.r-act .del{color:var(--warn)}
-.top .l{display:flex;align-items:center;gap:12px;min-width:0}
-.mark{width:48px;height:48px;border-radius:14px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}
-.hi{font-size:12px;color:var(--ac);font-weight:700;margin-bottom:1px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
-.stat{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;cursor:pointer}
-.stat b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
-.stat span{font-size:11px;color:var(--sub);font-weight:700}
-.stat.warn b{color:var(--warn)}
 html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 </style>
@@ -133,16 +138,23 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 
 <div id="app" class="wrap hidden">
   <div class="top">
-    <div class="l"><img class="mark" src="icon-192.png" alt=""><div><div class="hi" id="hi"></div><h1>뽀송하우스</h1><small id="status">연결 중…</small></div></div>
-    <div><button id="themeBtn" class="ibtn" aria-label="화면 모드">◐</button></div>
+    <div>
+      <h1 class="brand">뽀송하우스</h1>
+      <small id="status">연결 중…</small>
+    </div>
+    <div>
+      <button id="themeSheetBtn" class="ibtn">색테마</button>
+      <button id="modeBtn" class="ibtn" aria-label="밝기 모드">◐</button>
+    </div>
   </div>
+  <div class="ddays" id="ddays"></div>
   <div class="stats" id="stats"></div>
   <div class="hero">
     <input id="search" class="sr" type="search" placeholder="뭘 찾으세요? (ㄱㅈㄱ도 돼요)" autocomplete="off" enterkeyhint="search">
     <button id="clr" class="clr hidden" aria-label="지우기">✕</button>
   </div>
   <div id="view"></div>
-  <div class="foot">버전 <span id="verApp"></span> · 사용자 <span id="whoName"></span><button id="whoBtn">변경</button> · <button id="outBtn">나가기</button></div>
+  <div class="foot">버전 <span id="verApp"></span> · <button id="outBtn">나가기</button></div>
   <datalist id="nameList"></datalist>
   <datalist id="foodList"></datalist>
 </div>
@@ -164,8 +176,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// 코드를 고쳐서 다시 올릴 때마다 이 버전 숫자를 바꿔 주세요. 다른 폰에 '새 버전이 있어요'가 떠요.
-const BUILD = "2026.12.02.5";
+const BUILD = "2026.12.04.2";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -186,23 +197,20 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s).toLowerCase().replace(/\s/g, "");
 const ko = (a, b) => a.localeCompare(b, "ko");
-const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
+const ls = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+};
 const SOON = 14;
 const PIN = `<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>`;
 let allItems = [], allFoods = [], tab = "all", unsub = null, toastTimer = null;
+
 $("verLock").textContent = "버전 " + BUILD;
 $("verApp").textContent = BUILD;
 
-const who = () => ls.get("bb-who") || "";
-const stamp = act => ({ by: who(), at: Date.now(), act });
 const roomOf = l => l.trim().split(/\s+/)[0] || l;
 const spotOf = l => l.trim().split(/\s+/).slice(1).join(" ");
-function rel(ts) {
-  const m = Math.floor((Date.now() - ts) / 60000);
-  if (m < 1) return "방금"; if (m < 60) return m + "분 전";
-  const h = Math.floor(m / 60); if (h < 24) return h + "시간 전";
-  const d = Math.floor(h / 24); return d === 1 ? "어제" : d + "일 전";
-}
+
 function getChosung(str) {
   const cho = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
   let r = "";
@@ -213,63 +221,170 @@ function getChosung(str) {
   return r.toLowerCase().replace(/\s/g, "");
 }
 
+function matchQuery(item, q) {
+  if (!q) return true;
+  const n = norm(item.name), l = norm(item.loc), m = norm(item.memo);
+  return n.includes(q) || l.includes(q) || m.includes(q) || getChosung(n).includes(q) || getChosung(l).includes(q);
+}
+
 /* ---------- 새 버전 알림 ---------- */
 async function checkUpdate() {
   try {
-    const r = await fetch(location.pathname, { cache: "no-store" }); if (!r.ok) return;
+    const r = await fetch(location.pathname, { cache: "no-store" });
+    if (!r.ok) return;
     const m = (await r.text()).match(/const BUILD = "([^"]+)"/);
     if (m && m[1] !== BUILD) $("upd").classList.remove("hidden");
-  } catch (e) {}
+  } catch {}
 }
 setTimeout(checkUpdate, 4000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 setInterval(checkUpdate, 600000);
 $("updBtn").onclick = () => location.reload();
 
-/* ---------- 화면 모드(자동/라이트/다크) ---------- */
+/* ---------- 테마 (색테마 + 밝기 모드) ---------- */
+const PALETTES = {
+  sage: "뽀송 세이지",
+  peach: "크림 피치",
+  wood: "웜 코지"
+};
 function applyTheme() {
-  const t = ls.get("bb-theme") || "auto";
-  if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  const p = ls.get("bb-palette") || "sage";
+  const m = ls.get("bb-theme") || "auto";
+  if (p === "sage") document.documentElement.removeAttribute("data-palette");
+  else document.documentElement.setAttribute("data-palette", p);
+
+  if (m === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", m);
+
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   document.querySelector('meta[name="theme-color"]').setAttribute("content", bg);
-  $("themeBtn").textContent = t === "auto" ? "◐" : t === "dark" ? "●" : "○";
+  $("modeBtn").textContent = m === "auto" ? "◐" : m === "dark" ? "●" : "○";
 }
-$("themeBtn").onclick = () => {
-  const o = ["auto", "light", "dark"], c = ls.get("bb-theme") || "auto", n = o[(o.indexOf(c) + 1) % 3];
-  ls.set("bb-theme", n); applyTheme(); toast("화면: " + { auto: "자동", light: "라이트", dark: "다크" }[n]);
+$("modeBtn").onclick = () => {
+  const o = ["auto", "light", "dark"];
+  const n = o[(o.indexOf(ls.get("bb-theme") || "auto") + 1) % 3];
+  ls.set("bb-theme", n);
+  applyTheme();
+  toast("밝기: " + { auto: "자동", light: "라이트", dark: "다크" }[n]);
+};
+$("themeSheetBtn").onclick = () => {
+  const cur = ls.get("bb-palette") || "sage";
+  openSheet("색테마 변경", `
+    <div class="chips" style="margin:0 0 16px">
+      ${Object.entries(PALETTES).map(([k, label]) => `<button type="button" class="chip${k === cur ? " on" : ""}" data-pal="${k}">${esc(label)}</button>`).join("")}
+    </div>
+    <p class="hint">선택한 색테마는 이 기기에 저장돼요.</p>`);
+  $("shB").querySelectorAll("[data-pal]").forEach(btn => {
+    btn.onclick = () => {
+      ls.set("bb-palette", btn.dataset.pal);
+      applyTheme();
+      closeSheet();
+      toast(`'${PALETTES[btn.dataset.pal]}' 테마로 바꿨어요`);
+    };
+  });
 };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 applyTheme();
 
-/* ---------- 알림/시트 ---------- */
+/* ---------- 디데이 2개 (아기 · 결혼 기념일) ---------- */
+function getDDays() {
+  try { return JSON.parse(ls.get("bb-ddays") || "{}"); } catch { return {}; }
+}
+function formatDday(dateStr) {
+  if (!dateStr) return "날짜 설정";
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y) return "날짜 설정";
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(y, m - 1, d);
+  const diff = Math.round((target - today) / 86400000);
+  if (diff === 0) return "D-Day";
+  return diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+}
+function openDdayEdit(key, label) {
+  const cur = getDDays()[key] || "";
+  openSheet(`${label} 날짜`, `
+    <label class="lb" for="ddIn">${esc(label)} 기준일</label>
+    <input id="ddIn" class="in" type="date" value="${esc(cur)}">
+    <div class="two">
+      <button id="ddClear" class="btn ghost danger">초기화</button>
+      <button id="ddSave" class="btn">저장</button>
+    </div>`);
+  $("ddClear").onclick = () => {
+    const next = getDDays(); delete next[key]; ls.set("bb-ddays", JSON.stringify(next));
+    closeSheet(); renderDdays(); toast(`${label} 날짜를 지웠어요`);
+  };
+  $("ddSave").onclick = () => {
+    const v = $("ddIn").value;
+    const next = getDDays();
+    if (v) next[key] = v; else delete next[key];
+    ls.set("bb-ddays", JSON.stringify(next));
+    closeSheet(); renderDdays(); toast(`${label} 날짜를 저장했어요`);
+  };
+}
+function renderDdays() {
+  const d = getDDays();
+  $("ddays").innerHTML = `
+    <button type="button" class="dday" data-dd="baby" data-label="아기">
+      <div><small>아기 디데이</small><span>${d.baby ? esc(d.baby.replaceAll("-", ".")) : "터치해서 설정"}</span></div>
+      <b>${esc(formatDday(d.baby))}</b>
+    </button>
+    <button type="button" class="dday" data-dd="wedding" data-label="결혼 기념일">
+      <div><small>결혼 기념일</small><span>${d.wedding ? esc(d.wedding.replaceAll("-", ".")) : "터치해서 설정"}</span></div>
+      <b>${esc(formatDday(d.wedding))}</b>
+    </button>`;
+}
+$("ddays").addEventListener("click", e => {
+  const b = e.target.closest("[data-dd]");
+  if (b) openDdayEdit(b.dataset.dd, b.dataset.label);
+});
+renderDdays();
+
+/* ---------- 알림 / 시트 / 공유 ---------- */
 function toast(msg, label, fn) {
-  const t = $("toast"); clearTimeout(toastTimer);
+  const t = $("toast");
+  clearTimeout(toastTimer);
   t.innerHTML = `<span>${esc(msg)}</span>` + (label ? `<button id="toastBtn">${esc(label)}</button>` : "");
   t.classList.remove("hidden");
   if (label) $("toastBtn").onclick = () => { t.classList.add("hidden"); fn(); };
   toastTimer = setTimeout(() => t.classList.add("hidden"), label ? 6000 : 2400);
 }
 function openSheet(title, html) {
-  $("shT").textContent = title; $("shB").innerHTML = html;
-  const sh = $("sh"); sh.style.transition = ""; sh.style.transform = ""; sh.scrollTop = 0;
-  $("ov").classList.remove("hidden"); document.documentElement.classList.add("lock");
+  $("shT").textContent = title;
+  $("shB").innerHTML = html;
+  const sh = $("sh");
+  sh.style.transition = ""; sh.style.transform = ""; sh.scrollTop = 0;
+  $("ov").classList.remove("hidden");
+  document.documentElement.classList.add("lock");
 }
 function closeSheet() {
-  $("ov").classList.add("hidden"); $("shB").innerHTML = ""; document.documentElement.classList.remove("lock");
-  const sh = $("sh"); sh.style.transition = ""; sh.style.transform = "";
+  $("ov").classList.add("hidden");
+  $("shB").innerHTML = "";
+  document.documentElement.classList.remove("lock");
+  const sh = $("sh");
+  sh.style.transition = ""; sh.style.transform = "";
 }
 $("ov").addEventListener("click", e => { if (e.target === $("ov")) closeSheet(); });
 $("shB").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.st) { const el = $(b.dataset.for), min = Number(el.min || 0); el.value = Math.max(min, (parseInt(el.value) || 0) + Number(b.dataset.st)); }
-  if (b.dataset.who) $("whoIn").value = b.dataset.who;
+  const b = e.target.closest("button[data-st]");
+  if (!b) return;
+  const el = $(b.dataset.for), min = Number(el.min || 0);
+  el.value = Math.max(min, (parseInt(el.value) || 0) + Number(b.dataset.st));
 });
-const stepper = (id, v, min) => `<div class="step"><button data-st="-1" data-for="${id}">−</button><input id="${id}" type="number" inputmode="numeric" min="${min}" value="${v}"><button data-st="1" data-for="${id}">＋</button></div>`;
-/* ---------- 보관 위치 고르기: 대분류 칩 > 세부 위치 칩 ---------- */
+const stepper = (id, v, min) => `<div class="step"><button type="button" data-st="-1" data-for="${id}">−</button><input id="${id}" type="number" inputmode="numeric" min="${min}" value="${v}"><button type="button" data-st="1" data-for="${id}">＋</button></div>`;
+
+function shareText(text) {
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("목록을 복사했어요")).catch(() => toast("복사하지 못했어요"));
+  else toast("복사하지 못했어요");
+}
+
+/* ---------- 보관 위치 피커 ---------- */
 function mountPicker(initial) {
   const el = $("lp");
   let room = initial ? roomOf(initial) : "", spot = initial ? spotOf(initial) : "", adding = "", exR = [], exS = [];
-  const cnt = {}; allItems.forEach(i => { const r = roomOf(i.loc); cnt[r] = (cnt[r] || 0) + 1; });
+  const cnt = {};
+  allItems.forEach(i => { const r = roomOf(i.loc); cnt[r] = (cnt[r] || 0) + 1; });
   const rooms = () => [...new Set([...Object.keys(cnt), ...exR, ...(room ? [room] : [])])].sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || ko(a, b));
   const spots = () => [...new Set([...allItems.filter(i => roomOf(i.loc) === room).map(i => spotOf(i.loc)), ...exS.filter(x => x.r === room).map(x => x.n), ...(spot ? [spot] : [])])].filter(Boolean).sort(ko);
   const val = () => room ? room + (spot ? " " + spot : "") : "";
@@ -306,21 +421,7 @@ function mountPicker(initial) {
   return { get: val, set: l => { room = l ? roomOf(l) : ""; spot = l ? spotOf(l) : ""; adding = ""; draw(); } };
 }
 
-/* ---------- 사용자 이름(이 폰에만 저장) ---------- */
-function updateFoot() { $("whoName").textContent = who() || "미설정"; }
-function askWho() {
-  openSheet("누구세요?", `
-    <p class="hint" style="margin:0 0 12px">물건을 옮기거나 바꾸면 이 이름으로 기록돼요. 이 폰에만 저장돼요.</p>
-    <div class="chips" style="margin:0 0 12px">${["엄마", "아빠"].map(n => `<button class="chip" data-who="${n}">${n}</button>`).join("")}</div>
-    <input id="whoIn" class="in" placeholder="직접 입력" autocomplete="off" maxlength="8">
-    <button id="whoGo" class="btn">확인</button>`);
-  $("whoIn").value = who();
-  const go = () => { const v = $("whoIn").value.trim(); if (!v) return; ls.set("bb-who", v); closeSheet(); updateFoot(); toast(`${v} 님으로 기록할게요`); };
-  $("whoGo").onclick = go; $("whoIn").onkeydown = e => { if (e.key === "Enter") go(); };
-}
-$("whoBtn").onclick = askWho;
-
-/* ---------- 로그인 ---------- */
+/* ---------- 인증 & Firestore ---------- */
 async function login() {
   const pw = $("pw").value; if (!pw) return;
   $("go").disabled = true; $("lockMsg").textContent = "";
@@ -341,30 +442,38 @@ onAuthStateChanged(auth, user => {
   const on = !!user;
   $("lock").classList.toggle("hidden", on);
   ["app", "nav"].forEach(id => $(id).classList.toggle("hidden", !on));
-  if (on) { start(); } else { if (unsub) { unsub(); unsub = null; } allItems = []; allFoods = []; }
+  if (on) start();
+  else { if (unsub) { unsub(); unsub = null; } allItems = []; allFoods = []; }
 });
 
-/* ---------- 데이터 ---------- */
 function start() {
   if (unsub) return;
   unsub = onSnapshot(col, snap => {
     const all = snap.docs.map(d => {
       const x = d.data() || {};
-      return { id: d.id, kind: String(x.kind || ""), name: String(x.name || ""), loc: String(x.loc || ""), count: x.count == null ? 1 : Math.max(0, Number(x.count) || 0),
-        min: Math.max(0, Number(x.min) || 0), buy: Math.max(0, Number(x.buy) || 0), exp: String(x.exp || ""), memo: String(x.memo || ""),
-        by: String(x.by || ""), at: Number(x.at) || 0, act: String(x.act || "") };
+      return {
+        id: d.id, kind: String(x.kind || ""), name: String(x.name || ""), loc: String(x.loc || ""),
+        count: x.count == null ? 1 : Math.max(0, Number(x.count) || 0),
+        min: Math.max(0, Number(x.min) || 0), buy: Math.max(0, Number(x.buy) || 0),
+        exp: String(x.exp || ""), memo: String(x.memo || "")
+      };
     }).filter(i => i.name).sort((a, b) => ko(a.name, b.name));
     allFoods = all.filter(i => i.kind === "food");
     allItems = all.filter(i => i.kind !== "food");
     const s = $("status"); s.className = "";
     s.textContent = snap.metadata.fromCache ? "오프라인 · 저장된 목록이에요" : "가족과 실시간 공유 중 · 물건 " + allItems.length + "개";
     render();
-  }, () => { const s = $("status"); s.className = "err"; s.textContent = "목록을 불러오지 못했어요 (권한 규칙 확인)"; });
+  }, () => {
+    const s = $("status"); s.className = "err"; s.textContent = "목록을 불러오지 못했어요 (권한 규칙 확인)";
+  });
 }
 function run(fn) {
-  Promise.resolve().then(fn).catch(() => { const s = $("status"); s.className = "err"; s.textContent = "저장하지 못했어요. 인터넷과 권한을 확인해 주세요."; });
+  Promise.resolve().then(fn).catch(() => {
+    const s = $("status"); s.className = "err"; s.textContent = "저장하지 못했어요. 인터넷과 권한을 확인해 주세요.";
+  });
 }
 const upd = (id, data) => run(() => updateDoc(doc(db, "items", id), data));
+
 function daysLeft(exp) {
   if (!exp) return null;
   const [y, m, d] = exp.split("-").map(Number); if (!y) return null;
@@ -375,7 +484,8 @@ const isLow = i => i.count <= 0 || (i.min > 0 && i.count <= i.min);
 const isSoon = i => { const d = daysLeft(i.exp); return d !== null && d <= SOON; };
 function badges(i) {
   let h = "";
-  if (i.count <= 0) h += `<span class="bd low">다 씀</span>`; else if (isLow(i)) h += `<span class="bd low">부족</span>`;
+  if (i.count <= 0) h += `<span class="bd low">다 씀</span>`;
+  else if (isLow(i)) h += `<span class="bd low">부족</span>`;
   const d = daysLeft(i.exp);
   if (d !== null && d < 0) h += `<span class="bd low">기한 지남</span>`;
   else if (d !== null && d <= SOON) h += `<span class="bd soon">${d === 0 ? "오늘까지" : "D-" + d}</span>`;
@@ -385,33 +495,31 @@ function metaLine(i) {
   const p = [];
   if (i.exp) p.push("기한 " + i.exp.replaceAll("-", "."));
   if (i.memo) p.push(esc(i.memo));
-  let h = p.length ? `<span class="r-meta">${p.join(" · ")}</span>` : "";
-  if (i.by && i.at && i.act && Date.now() - i.at < 14 * 864e5) h += `<span class="r-meta">${esc(i.by)} · ${rel(i.at)} ${esc(i.act)}</span>`;
-  return h;
+  return p.length ? `<span class="r-meta">${p.join(" · ")}</span>` : "";
 }
 
-/* ---------- 동작 ---------- */
+/* ---------- 물건/식료품 동작 ---------- */
 function changeQty(id, d) {
   const it = allItems.find(i => i.id === id);
   if (!it || it.count + d < 0) return;
-  upd(id, { count: increment(d), ...stamp("수량 변경") });
+  upd(id, { count: increment(d) });
 }
 function addOrMerge(name, loc, count) {
   const dup = allItems.find(i => norm(i.name) === norm(name) && norm(i.loc) === norm(loc));
-  if (dup) { upd(dup.id, { count: increment(count), ...stamp("수량 변경") }); toast(`이미 있어서 ${count}개 더했어요`); }
-  else { run(() => addDoc(col, { name, loc, count, min: 0, buy: 0, exp: "", memo: "", createdAt: new Date(), ...stamp("등록") })); toast("등록했어요 ✨"); }
+  if (dup) { upd(dup.id, { count: increment(count) }); toast(`이미 있어서 ${count}개 더했어요`); }
+  else { run(() => addDoc(col, { name, loc, count, min: 0, buy: 0, exp: "", memo: "", createdAt: new Date() })); toast("등록했어요 ✨"); }
 }
 function deleteItem(id) {
   const it = allItems.find(i => i.id === id); if (!it) return;
   run(() => deleteDoc(doc(db, "items", id)));
-  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { name: it.name, loc: it.loc, count: it.count, min: it.min, buy: it.buy, exp: it.exp, memo: it.memo, by: it.by, at: it.at, act: it.act, createdAt: new Date() })));
+  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { name: it.name, loc: it.loc, count: it.count, min: it.min, buy: it.buy, exp: it.exp, memo: it.memo, createdAt: new Date() })));
 }
 function refill(id) {
   const it = allItems.find(i => i.id === id); if (!it) return;
   const doIt = n => {
-    const d = { count: increment(n), ...stamp("채움") }; if (!it.buy) d.buy = n;
+    const d = { count: increment(n) }; if (!it.buy) d.buy = n;
     upd(id, d);
-    toast(`${n}개 채웠어요`, "되돌리기", () => upd(id, { count: increment(-n), ...stamp("수량 변경") }));
+    toast(`${n}개 채웠어요`, "되돌리기", () => upd(id, { count: increment(-n) }));
   };
   if (it.buy > 0) doIt(it.buy);
   else ask("채우기", `'${it.name}' 몇 개 채웠나요? (다음부터는 한 번에 채워요)`, 1, "number", v => doIt(Math.max(1, parseInt(v) || 1)));
@@ -422,7 +530,6 @@ function ask(title, label, val, type, cb) {
   const go = () => { const v = el.value.trim(); if (!v) return; closeSheet(); cb(v); };
   $("qGo").onclick = go; el.onkeydown = e => { if (e.key === "Enter") go(); };
 }
-
 function openMoveLoc(item, cb) {
   openSheet("위치 이동", `
     <div class="lb" style="margin-bottom:10px">${esc(`'${item.name}' 어디로 옮길까요?`)}</div>
@@ -431,36 +538,21 @@ function openMoveLoc(item, cb) {
   const pk = mountPicker(item.loc);
   $("mvGo").onclick = () => { const v = pk.get(); if (!v) return toast("대분류를 골라 주세요"); closeSheet(); cb(v); };
 }
-function shareTodo() {
-  const lows = allItems.filter(isLow); if (!lows.length) return;
-  const text = "🛒 사야 할 것\n" + lows.map(i => `- ${i.name} (${i.count <= 0 ? "다 씀" : "남은 " + i.count + "개"})`).join("\n");
-  if (navigator.share) navigator.share({ text }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("목록을 복사했어요")).catch(() => toast("복사하지 못했어요"));
-  else toast("복사하지 못했어요");
-}
 
-/* ---------- 식료품: 위치 없이 개수만 ---------- */
 function foodQty(id, d) {
   const it = allFoods.find(i => i.id === id);
   if (!it || it.count + d < 0) return;
-  upd(id, { count: increment(d), ...stamp("수량 변경") });
+  upd(id, { count: increment(d) });
 }
 function addFood(name, count) {
   const dup = allFoods.find(i => norm(i.name) === norm(name));
-  if (dup) { upd(dup.id, { count: increment(count), ...stamp("수량 변경") }); toast(`이미 있어서 ${count}개 더했어요`); }
-  else { run(() => addDoc(col, { kind: "food", name, loc: "", count, createdAt: new Date(), ...stamp("등록") })); toast("식료품을 등록했어요 🍎"); }
+  if (dup) { upd(dup.id, { count: increment(count) }); toast(`이미 있어서 ${count}개 더했어요`); }
+  else { run(() => addDoc(col, { kind: "food", name, loc: "", count, createdAt: new Date() })); toast("식료품을 등록했어요 🍎"); }
 }
 function deleteFood(id) {
   const it = allFoods.find(i => i.id === id); if (!it) return;
   run(() => deleteDoc(doc(db, "items", id)));
-  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { kind: "food", name: it.name, loc: "", count: it.count, by: it.by, at: it.at, act: it.act, createdAt: new Date() })));
-}
-function shareFood() {
-  const o = allFoods.filter(i => i.count <= 0); if (!o.length) return;
-  const text = "🛒 식료품 살 것\n" + o.map(i => `- ${i.name}`).join("\n");
-  if (navigator.share) navigator.share({ text }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("목록을 복사했어요")).catch(() => toast("복사하지 못했어요"));
-  else toast("복사하지 못했어요");
+  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { kind: "food", name: it.name, loc: "", count: it.count, createdAt: new Date() })));
 }
 function openAddFood(pref) {
   openSheet("식료품 등록", `
@@ -488,11 +580,10 @@ function openEditFood(id) {
   $("gSave").onclick = () => {
     const name = $("gName").value.trim();
     if (!name) return toast("이름은 비워둘 수 없어요");
-    closeSheet(); upd(id, { name, count: Math.max(0, parseInt($("gCount").value) || 0), ...stamp("수정") }); toast("저장했어요");
+    closeSheet(); upd(id, { name, count: Math.max(0, parseInt($("gCount").value) || 0) }); toast("저장했어요");
   };
 }
 
-/* ---------- 등록/수정 시트 ---------- */
 function openAdd(pref) {
   openSheet("물건 등록", `
     <label class="lb" for="aName">물건 이름</label>
@@ -536,13 +627,17 @@ function openEdit(id) {
     const name = $("eName").value.trim(), loc = pk.get();
     if (!name) return toast("이름은 비워둘 수 없어요");
     if (!loc) return toast("대분류(보관 위치)를 골라 주세요");
-    const data = { name, loc, count: Math.max(0, parseInt($("eCount").value) || 0), min: Math.max(0, parseInt($("eMin").value) || 0),
-      buy: Math.max(0, parseInt($("eBuy").value) || 0), exp: $("eExp").value || "", memo: $("eMemo").value.trim(), ...stamp(loc !== it.loc ? "이동" : "수정") };
-    closeSheet(); upd(id, data); toast("저장했어요");
+    closeSheet();
+    upd(id, {
+      name, loc, count: Math.max(0, parseInt($("eCount").value) || 0),
+      min: Math.max(0, parseInt($("eMin").value) || 0), buy: Math.max(0, parseInt($("eBuy").value) || 0),
+      exp: $("eExp").value || "", memo: $("eMemo").value.trim()
+    });
+    toast("저장했어요");
   };
 }
 
-/* ---------- 목록 그리기 ---------- */
+/* ---------- 렌더링 ---------- */
 const row = (i, noLoc) => `
   <div class="row">
     <div class="r-col">
@@ -554,13 +649,15 @@ const row = (i, noLoc) => `
     <div class="qty"><button data-act="qty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="qty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
   </div>`;
 
-function filtered() {
-  const q = norm($("search").value);
-  return allItems.filter(i => {
-    const n = norm(i.name), l = norm(i.loc), m = norm(i.memo);
-    return !q || n.includes(q) || l.includes(q) || m.includes(q) || getChosung(n).includes(q) || getChosung(l).includes(q);
-  });
-}
+const frow = i => `
+  <div class="row">
+    <div class="r-col">
+      <button class="r-main" data-act="fedit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${i.count <= 0 ? `<span class="bd low">다 먹음</span>` : ""}</span></button>
+      <div class="r-act"><button class="del" data-act="fdel" data-id="${esc(i.id)}">🗑 삭제</button></div>
+    </div>
+    <div class="qty"><button data-act="fqty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="fqty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
+  </div>`;
+
 const EMPTY_ILL = `<svg class="ill" viewBox="0 0 100 100">
   <circle cx="50" cy="35" r="14" fill="var(--ac-soft)" stroke="var(--ac)" stroke-width="2.5"/>
   <circle cx="40" cy="23" r="5" fill="var(--ac-soft)" stroke="var(--ac)" stroke-width="2.5"/>
@@ -571,18 +668,11 @@ const EMPTY_ILL = `<svg class="ill" viewBox="0 0 100 100">
   <circle cx="40" cy="78" r="4" fill="var(--ac-soft)" stroke="var(--ac)" stroke-width="2"/><circle cx="60" cy="78" r="4" fill="var(--ac-soft)" stroke="var(--ac)" stroke-width="2"/>
   <path d="M22,45 H30 M18,40 Q22,40 22,45" stroke="var(--ac)" stroke-width="2.5"/></svg>`;
 
-const frow = i => `
-  <div class="row">
-    <div class="r-col">
-      <button class="r-main" data-act="fedit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${i.count <= 0 ? `<span class="bd low">다 먹음</span>` : ""}</span></button>
-      ${metaLine(i)}
-      <div class="r-act"><button class="del" data-act="fdel" data-id="${esc(i.id)}">🗑 삭제</button></div>
-    </div>
-    <div class="qty"><button data-act="fqty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="fqty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
-  </div>`;
+const filtered = () => { const q = norm($("search").value); return allItems.filter(i => matchQuery(i, q)); };
+
 function renderFood() {
   const v = $("view"), raw = $("search").value.trim(), q = norm(raw);
-  const list = allFoods.filter(i => { const n = norm(i.name); return !q || n.includes(q) || getChosung(n).includes(q); });
+  const list = allFoods.filter(i => matchQuery(i, q));
   if (!allFoods.length) { v.innerHTML = `<div class="empty"><p>식료품을 등록해 보세요<br>위치 없이 개수만 관리해요</p><button class="btn small" data-act="fnew">첫 식료품 등록하기</button></div>`; return; }
   if (!list.length) { v.innerHTML = `<div class="empty"><p>‘${esc(raw)}’ 식료품이 없어요</p><button class="btn small" data-act="fnew" data-q="${esc(raw)}">이 이름으로 등록하기</button></div>`; return; }
   const out = list.filter(i => i.count <= 0), rest = list.filter(i => i.count > 0);
@@ -591,10 +681,7 @@ function renderFood() {
   if (rest.length) h += `<div class="gh"><div><b>🍎 식료품</b><span>${rest.length}개</span></div></div><div class="list">${rest.map(frow).join("")}</div>`;
   v.innerHTML = h;
 }
-function greet() {
-  const h = new Date().getHours();
-  return h >= 5 && h < 11 ? "좋은 아침이에요 ☀️" : h >= 11 && h < 17 ? "편안한 오후예요 🌤" : h >= 17 && h < 22 ? "오늘 하루도 수고했어요 🌙" : "깊은 밤이에요, 고생 많으세요 ✨";
-}
+
 function render() {
   const raw = $("search").value.trim();
   $("clr").classList.toggle("hidden", !raw);
@@ -603,12 +690,11 @@ function render() {
   $("dot").textContent = todoN; $("dot").classList.toggle("hidden", !todoN);
   $("nameList").innerHTML = [...new Set(allItems.map(i => i.name))].sort(ko).map(n => `<option value="${esc(n)}">`).join("");
   $("foodList").innerHTML = [...new Set(allFoods.map(i => i.name))].sort(ko).map(n => `<option value="${esc(n)}">`).join("");
-  updateFoot();
-  $("hi").textContent = greet();
   $("stats").innerHTML = `
     <button class="stat" data-tab="all"><b>${allItems.length}</b><span>📦 물건</span></button>
     <button class="stat${todoN ? " warn" : ""}" data-tab="todo"><b>${todoN}</b><span>🛒 장볼 것</span></button>
     <button class="stat" data-tab="food"><b>${allFoods.length}</b><span>🍎 식료품</span></button>`;
+
   if (tab === "food") { renderFood(); return; }
 
   const list = filtered(), v = $("view");
@@ -620,22 +706,19 @@ function render() {
     let h = "";
     if (lows.length) {
       h += `<div class="gh"><div><b>🛒 장볼 물건 목록</b><span>${lows.length}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
-      lows.forEach(i => { h += `
-        <div class="row">
+      lows.forEach(i => {
+        h += `<div class="row">
           <div class="r-col">
             <button class="r-main" data-act="edit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${badges(i)}</span></button>
             <span class="r-meta">남은 ${i.count}개</span>
             <button class="r-loc" data-act="move" data-id="${esc(i.id)}">${PIN}${esc(i.loc)}</button>
           </div>
           <button class="btn small ghost" data-act="refill" data-id="${esc(i.id)}">${i.buy > 0 ? "＋" + i.buy + " 채웠어요" : "✨ 채웠어요"}</button>
-        </div>`; });
+        </div>`;
+      });
       h += `</div>`;
     }
-    if (soon.length) {
-      h += `<div class="gh"><div><b>⏰ 소비기한 임박</b><span>${soon.length}개</span></div></div><div class="list">`;
-      soon.forEach(i => { h += row(i, false); });
-      h += `</div>`;
-    }
+    if (soon.length) h += `<div class="gh"><div><b>⏰ 소비기한 임박</b><span>${soon.length}개</span></div></div><div class="list">${soon.map(i => row(i, false)).join("")}</div>`;
     v.innerHTML = h; return;
   }
 
@@ -644,14 +727,13 @@ function render() {
   if (tab === "all") {
     let h = "";
     if (!raw) {
-      let rec = []; try { rec = JSON.parse(ls.get("bb-recent") || "[]") } catch (e) {}
+      let rec = []; try { rec = JSON.parse(ls.get("bb-recent") || "[]"); } catch {}
       if (rec.length) h += `<div class="chips">${rec.map(r => `<button class="chip" data-act="recent" data-q="${esc(r)}">🕘 ${esc(r)}</button>`).join("")}</div>`;
     }
     h += `<div class="cap">${raw ? `‘${esc(raw)}’ 검색 결과 ${list.length}개` : `전체 ${list.length}개`}</div><div class="list">${list.map(i => row(i, false)).join("")}</div>`;
     v.innerHTML = h; return;
   }
 
-  /* 위치별: 방 > 세부 위치 */
   const rooms = {};
   list.forEach(i => { const r = roomOf(i.loc); rooms[r] = rooms[r] || {}; (rooms[r][i.loc] = rooms[r][i.loc] || []).push(i); });
   v.innerHTML = Object.keys(rooms).sort(ko).map(r => {
@@ -667,20 +749,23 @@ function render() {
 }
 
 /* ---------- 이벤트 ---------- */
+const switchTab = nextTab => { tab = nextTab; render(); window.scrollTo(0, 0); };
+
 $("search").addEventListener("input", render);
 $("search").addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   const v = $("search").value.trim();
   if (v && filtered().length) {
-    let rec = []; try { rec = JSON.parse(ls.get("bb-recent") || "[]") } catch (x) {}
+    let rec = []; try { rec = JSON.parse(ls.get("bb-recent") || "[]"); } catch {}
     ls.set("bb-recent", JSON.stringify([v, ...rec.filter(r => r !== v)].slice(0, 6)));
   }
   $("search").blur();
 });
 $("clr").onclick = () => { $("search").value = ""; render(); $("search").focus(); };
-document.querySelectorAll(".nav [data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+document.querySelectorAll(".nav [data-tab]").forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+$("stats").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) switchTab(b.dataset.tab); });
 $("navAdd").onclick = () => tab === "food" ? openAddFood("") : openAdd("");
-$("stats").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+
 $("view").addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
@@ -689,11 +774,11 @@ $("view").addEventListener("click", e => {
   if (a === "fedit") openEditFood(id);
   if (a === "fdel") deleteFood(id);
   if (a === "fnew") openAddFood(b.dataset.q || "");
-  if (a === "fshare") shareFood();
+  if (a === "fshare") shareText("🛒 식료품 살 것\n" + allFoods.filter(i => i.count <= 0).map(i => `- ${i.name}`).join("\n"));
   if (a === "edit") openEdit(id);
   if (a === "del") deleteItem(id);
   if (a === "new") openAdd(b.dataset.q || "");
-  if (a === "share") shareTodo();
+  if (a === "share") shareText("🛒 사야 할 것\n" + allItems.filter(isLow).map(i => `- ${i.name} (${i.count <= 0 ? "다 씀" : "남은 " + i.count + "개"})`).join("\n"));
   if (a === "refill") refill(id);
   if (a === "recent") { $("search").value = b.dataset.q; render(); }
   if (a === "rename") {
@@ -701,7 +786,7 @@ $("view").addEventListener("click", e => {
     ask("세부 위치 이름 변경", `'${roomOf(old)}'의 세부 위치 이름`, spotOf(old), "text", v => {
       const nl = roomOf(old) + " " + v.trim().replace(/\s+/g, " ");
       if (nl === old) return;
-      allItems.filter(i => i.loc === old).forEach(i => upd(i.id, { loc: nl, ...stamp("이동") }));
+      allItems.filter(i => i.loc === old).forEach(i => upd(i.id, { loc: nl }));
       toast("세부 위치 이름을 바꿨어요");
     });
   }
@@ -709,20 +794,20 @@ $("view").addEventListener("click", e => {
     const old = b.dataset.room;
     ask("방 이름 변경", "새 방 이름 (띄어쓰기 없이)", old, "text", v => {
       v = v.replace(/\s+/g, ""); if (!v || v === old) return;
-      allItems.filter(i => roomOf(i.loc) === old).forEach(i => { const sp = spotOf(i.loc); upd(i.id, { loc: v + (sp ? " " + sp : ""), ...stamp("이동") }); });
+      allItems.filter(i => roomOf(i.loc) === old).forEach(i => { const sp = spotOf(i.loc); upd(i.id, { loc: v + (sp ? " " + sp : "") }); });
       toast("방 이름을 바꿨어요");
     });
   }
   if (a === "move") {
     const it = allItems.find(i => i.id === id);
-    if (it) openMoveLoc(it, v => { if (v === it.loc) return; upd(id, { loc: v, ...stamp("이동") }); toast("보관 위치를 이동했어요 📍"); });
+    if (it) openMoveLoc(it, v => { if (v === it.loc) return; upd(id, { loc: v }); toast("보관 위치를 이동했어요 📍"); });
   }
 });
 
-/* ---------- 시트를 손잡이/제목 쪽에서 아래로 끌어 닫기 ---------- */
+/* ---------- 시트 아래로 끌어 닫기 ---------- */
 (() => {
   const sh = $("sh"), head = $("shHead"); let y0 = null, t0 = 0;
-  head.addEventListener("pointerdown", e => { y0 = e.clientY; t0 = Date.now(); sh.style.transition = "none"; try { head.setPointerCapture(e.pointerId); } catch (x) {} });
+  head.addEventListener("pointerdown", e => { y0 = e.clientY; t0 = Date.now(); sh.style.transition = "none"; try { head.setPointerCapture(e.pointerId); } catch {} });
   head.addEventListener("pointermove", e => { if (y0 === null) return; sh.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; });
   head.addEventListener("pointerup", e => {
     if (y0 === null) return;
