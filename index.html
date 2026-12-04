@@ -19,64 +19,69 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101613;--sf:#18211C;--ink:#E6EEE8;--sub:#92A398;--line:#27332C;--ac:#7CCBA1;--ac-t:#0E1A13;--ac-soft:#1F3A2C;--warn:#FF8A66;--warn-soft:#3A2119;--sun:#F2CF6B;--sun-soft:#3A3114}}
 :root[data-theme="dark"]{--bg:#101613;--sf:#18211C;--ink:#E6EEE8;--sub:#92A398;--line:#27332C;--ac:#7CCBA1;--ac-t:#0E1A13;--ac-soft:#1F3A2C;--warn:#FF8A66;--warn-soft:#3A2119;--sun:#F2CF6B;--sun-soft:#3A3114}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hidden{display:none!important}
-.wrap{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:flex-start;justify-content:space-between;margin:4px 0 12px;gap:8px}
-.brand{display:inline-flex;align-items:center;gap:6px;font-size:24px;margin:0;font-weight:900;letter-spacing:-.035em;line-height:1.15;color:var(--ink)}
-.brand em{font-style:normal;color:var(--ac)}
-.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin:6px 0 0 1px}
+.wrap{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:flex-start;justify-content:space-between;margin:2px 0 10px;gap:8px}
+.brand-wrap{display:inline-flex;align-items:center;gap:7px}
+.brand-house{width:22px;height:22px;color:var(--ac);flex-shrink:0}
+.brand{display:inline-block;font-size:23px;margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.15;color:var(--ink)}
+.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin:5px 0 0 1px}
 .top small.err{color:var(--warn)}
 .top-r{display:flex;align-items:center;flex-shrink:0}
-.ibtn{background:var(--sf);border:1px solid var(--line);color:var(--ink);border-radius:12px;height:36px;min-width:36px;padding:0 10px;font-size:13px;font-weight:700;margin-left:6px}
-.ddays{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
-.dday{display:inline-flex;align-items:center;gap:5px;background:var(--sf);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--sub)}
+.ibtn{background:var(--sf);border:1px solid var(--line);color:var(--ink);border-radius:12px;height:34px;min-width:34px;padding:0 10px;font-size:13px;font-weight:700;margin-left:6px}
+.ddays{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 0}
+.dday{display:inline-flex;align-items:center;gap:4px;background:var(--sf);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--sub)}
 .dday b{color:var(--ac);font-weight:900;font-variant-numeric:tabular-nums}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
-.stat{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
-.stat b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.stat{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
 .stat span{font-size:11px;color:var(--sub);font-weight:700}
 .stat.warn b{color:var(--warn)}
 .hero{position:relative}
-.sr{width:100%;height:60px;border-radius:20px;border:2px solid var(--ink);background:var(--sf);color:var(--ink);padding:0 52px 0 20px;font-size:18px;font-weight:600}
+.sr{width:100%;height:54px;border-radius:18px;border:2px solid var(--ink);background:var(--sf);color:var(--ink);padding:0 48px 0 18px;font-size:16px;font-weight:600}
 .sr::placeholder{color:var(--sub);font-weight:500}
 .sr:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px var(--ac-soft)}
-.clr{position:absolute;right:8px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--ac-soft);color:var(--ac);font-size:18px;font-weight:800}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-.chip{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.clr{position:absolute;right:7px;top:7px;width:40px;height:40px;border-radius:50%;border:0;background:var(--ac-soft);color:var(--ac);font-size:17px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}
+.chip{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600}
 .chip.on{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
 .chip.add{border-style:dashed;color:var(--ac)}
-.cap{font-size:13px;color:var(--sub);margin:16px 4px 8px;font-weight:600}
-.list{background:var(--sf);border-radius:20px;border:1px solid var(--line);padding:0 16px}
-.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
-.r-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.r-main{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:none;border:0;padding:0;text-align:left}
-.r-name{font-weight:700;font-size:16px}
-.r-loc{display:inline-flex;align-items:center;gap:4px;background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:3px 11px 3px 8px;font-size:14px;font-weight:700;border:0}
-.r-loc svg{width:14px;height:14px}
-.r-meta{font-size:12px;color:var(--sub)}
-.r-act{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
-.r-act button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700}
-.r-act .buy{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
-.r-act .del{color:var(--warn)}
-.bd{display:inline-block;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.cap{font-size:12px;color:var(--sub);margin:12px 4px 6px;font-weight:600}
+.list{background:var(--sf);border-radius:18px;border:1px solid var(--line);overflow:hidden}
+.sw-wrap{position:relative;border-top:1px solid var(--line);overflow:hidden}
+.sw-wrap:first-child{border-top:0}
+.sw-bg{position:absolute;inset:0;background:var(--warn);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-size:13px;font-weight:800}
+.sw-bg button{background:none;border:0;color:#fff;font-weight:800;font-size:13px;padding:6px 8px}
+.row{position:relative;z-index:1;background:var(--sf);display:flex;align-items:center;gap:8px;padding:9px 12px;transition:transform .16s ease;touch-action:pan-y}
+.row.dragging{transition:none}
+.r-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.r-main{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:0;text-align:left;max-width:100%}
+.r-name{font-weight:700;font-size:15px;line-height:1.3;word-break:break-word}
+.r-loc{display:inline-flex;align-items:center;gap:3px;background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:2px 9px 2px 6px;font-size:12px;font-weight:700;border:0;margin-top:1px}
+.r-loc svg{width:12px;height:12px}
+.r-meta{font-size:11px;color:var(--sub);line-height:1.3}
+.r-side{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.mini-btn{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:10px;padding:5px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.mini-btn.buy{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
+.mini-btn.refill{border-color:var(--ac);color:var(--ac);background:var(--sf)}
+.bd{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:5px;vertical-align:1px;white-space:nowrap}
 .bd.low{background:var(--warn-soft);color:var(--warn)}
 .bd.soon{background:var(--sun-soft);color:var(--sun)}
 .qty{display:flex;align-items:center;gap:2px;flex-shrink:0}
-.qty button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:18px;font-weight:700}
-.qty b{min-width:30px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
-.gh{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px}
-.gh b{font-size:15px}.gh span{color:var(--sub);font-size:13px;font-weight:600;margin-left:6px}
-.sub{display:flex;justify-content:space-between;align-items:center;margin:10px 6px 6px;font-size:13px;font-weight:700;color:var(--sub)}
-.tx{background:none;border:0;color:var(--ac);font-weight:700;font-size:13px;padding:6px 4px}
-.empty{text-align:center;color:var(--sub);padding:40px 12px}
-.empty p{margin:0 0 14px}
-.ill{width:100px;height:100px;display:block;margin:0 auto 16px}
-.btn{width:100%;height:52px;border:0;border-radius:16px;background:var(--ac);color:var(--ac-t);font-weight:800;font-size:16px}
-.btn.small{height:42px;width:auto;padding:0 18px;font-size:14px;flex-shrink:0}
+.qty button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:700;line-height:1}
+.qty b{min-width:24px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.gh{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 6px}
+.gh b{font-size:14px}.gh span{color:var(--sub);font-size:12px;font-weight:600;margin-left:5px}
+.sub{display:flex;justify-content:space-between;align-items:center;margin:8px 4px 4px;font-size:12px;font-weight:700;color:var(--sub)}
+.tx{background:none;border:0;color:var(--ac);font-weight:700;font-size:12px;padding:4px}
+.empty{text-align:center;color:var(--sub);padding:36px 12px}
+.empty p{margin:0 0 14px;font-size:14px}
+.ill{width:96px;height:96px;display:block;margin:0 auto 14px}
+.btn{width:100%;height:50px;border:0;border-radius:16px;background:var(--ac);color:var(--ac-t);font-weight:800;font-size:15px}
+.btn.small{height:38px;width:auto;padding:0 14px;font-size:13px;flex-shrink:0}
 .btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
 .btn.danger{color:var(--warn)}
 .btn:disabled{opacity:.6}
@@ -92,13 +97,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .sh h2{margin:0 0 14px;font-size:18px}
 .lb{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:0 0 6px 2px}
-.in{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px;margin-bottom:12px}
+.in{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:15px;margin-bottom:12px}
 .in:focus{outline:none;border-color:var(--ac)}
 .line{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px}
 .line .lb{margin:0}
 .step{display:flex;align-items:center;gap:4px}
-.step button{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:20px;font-weight:700}
-.step input{width:60px;height:44px;text-align:center;border:0;background:none;font-size:20px;font-weight:800;color:var(--ink);padding:0}
+.step button{width:42px;height:42px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:19px;font-weight:700}
+.step input{width:56px;height:42px;text-align:center;border:0;background:none;font-size:19px;font-weight:800;color:var(--ink);padding:0}
 .hint{font-size:12px;color:var(--sub);margin:-6px 2px 14px}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin:0 0 14px}
 .chk input{width:18px;height:18px;margin:0}
@@ -107,7 +112,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .toast button{background:none;border:0;color:var(--ac);font-weight:800;padding:0;filter:brightness(1.4)}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ac);color:var(--ac-t);padding:10px 12px 10px 16px;border-radius:16px;display:flex;gap:12px;align-items:center;font-size:14px;font-weight:700;z-index:35;max-width:92vw;white-space:nowrap}
 .upd button{background:var(--ac-t);color:var(--ac);border:0;border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px}
-.foot{margin:28px 0 0;text-align:center;font-size:12px;color:var(--sub)}
+.foot{margin:24px 0 0;text-align:center;font-size:12px;color:var(--sub)}
 .foot button{background:none;border:0;color:var(--ac);font-weight:700;font-size:12px;padding:2px 4px}
 .login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center}
 .login .box{width:100%;max-width:340px}
@@ -140,7 +145,10 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <div id="app" class="wrap hidden">
   <div class="top">
     <div>
-      <h1 class="brand">뽀송<em>하우스</em></h1>
+      <div class="brand-wrap">
+        <svg class="brand-house" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z"/><path d="M9.5 21.5v-6h5v6"/></svg>
+        <h1 class="brand">뽀송하우스</h1>
+      </div>
       <div class="ddays" id="ddays"></div>
       <small id="status">연결 중…</small>
     </div>
@@ -177,7 +185,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const BUILD = "2026.12.04.4";
+const BUILD = "2026.12.04.5";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -512,6 +520,21 @@ function deleteItem(id) {
   run(() => deleteDoc(doc(db, "items", id)));
   toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { name: it.name, loc: it.loc, count: it.count, min: it.min, buy: it.buy, exp: it.exp, memo: it.memo, createdAt: new Date() })));
 }
+function removeTodoItem(id) {
+  const it = allItems.find(i => i.id === id);
+  if (it) {
+    const prev = { count: it.count, min: it.min };
+    upd(id, { count: Math.max(1, it.min + 1), min: 0 });
+    toast(`'${it.name}' 장볼 목록에서 뺐어요`, "되돌리기", () => upd(id, prev));
+    return;
+  }
+  const fd = allFoods.find(i => i.id === id);
+  if (fd) {
+    const prev = { count: fd.count, needBuy: fd.needBuy };
+    upd(id, { count: Math.max(1, fd.count), needBuy: false });
+    toast(`'${fd.name}' 장볼 목록에서 뺐어요`, "되돌리기", () => upd(id, prev));
+  }
+}
 function refill(id) {
   const it = allItems.find(i => i.id === id); if (!it) return;
   const doIt = n => {
@@ -646,31 +669,36 @@ function openEdit(id) {
   };
 }
 
-/* ---------- 렌더링 ---------- */
-const row = (i, noLoc) => `
-  <div class="row">
-    <div class="r-col">
-      <button class="r-main" data-act="edit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${badges(i)}</span></button>
-      ${noLoc ? "" : `<button class="r-loc" data-act="move" data-id="${esc(i.id)}">${PIN}${esc(i.loc)}</button>`}
-      ${metaLine(i)}
-      <div class="r-act"><button data-act="move" data-id="${esc(i.id)}">📍 이동</button><button class="del" data-act="del" data-id="${esc(i.id)}">🗑 삭제</button></div>
-    </div>
-    <div class="qty"><button data-act="qty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="qty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
+/* ---------- 렌더링 (컴팩트 행 + 우→좌 스와이프 삭제) ---------- */
+const swipeRow = (id, delAct, mainHtml, sideHtml) => `
+  <div class="sw-wrap" data-sw-id="${esc(id)}" data-sw-act="${esc(delAct)}">
+    <div class="sw-bg"><button type="button" data-act="${esc(delAct)}" data-id="${esc(id)}">🗑 삭제</button></div>
+    <div class="row">${mainHtml}<div class="r-side">${sideHtml}</div></div>
   </div>`;
+
+const row = (i, noLoc) => swipeRow(
+  i.id,
+  "del",
+  `<div class="r-col">
+    <button class="r-main" data-act="edit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${badges(i)}</span></button>
+    ${noLoc ? "" : `<button class="r-loc" data-act="move" data-id="${esc(i.id)}">${PIN}${esc(i.loc)}</button>`}
+    ${metaLine(i)}
+  </div>`,
+  `<button type="button" class="mini-btn" data-act="move" data-id="${esc(i.id)}">이동</button>
+   <div class="qty"><button data-act="qty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="qty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>`
+);
 
 const frow = i => {
   const flagged = isFoodNeedBuy(i);
-  return `
-  <div class="row">
-    <div class="r-col">
+  return swipeRow(
+    i.id,
+    "fdel",
+    `<div class="r-col">
       <button class="r-main" data-act="fedit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${flagged ? `<span class="bd low">사야해</span>` : ""}</span></button>
-      <div class="r-act">
-        <button class="buy" data-act="fbuy" data-id="${esc(i.id)}">${flagged ? "✓ 사야해" : "🛒 사야해"}</button>
-        <button class="del" data-act="fdel" data-id="${esc(i.id)}">🗑 삭제</button>
-      </div>
-    </div>
-    <div class="qty"><button data-act="fqty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="fqty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
-  </div>`;
+    </div>`,
+    `<button type="button" class="mini-btn buy" data-act="fbuy" data-id="${esc(i.id)}">${flagged ? "✓ 사야해" : "사야해"}</button>
+     <div class="qty"><button data-act="fqty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="fqty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>`
+  );
 };
 
 const EMPTY_ILL = `<svg class="ill" viewBox="0 0 100 100">
@@ -727,23 +755,28 @@ function render() {
       const totalBuy = lows.length + foodBuys.length;
       h += `<div class="gh"><div><b>🛒 장볼 물건 목록</b><span>${totalBuy}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
       lows.forEach(i => {
-        h += `<div class="row">
-          <div class="r-col">
+        h += swipeRow(
+          i.id,
+          "tododel",
+          `<div class="r-col">
             <button class="r-main" data-act="edit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${badges(i)}</span></button>
-            <span class="r-meta">남은 ${i.count}개</span>
-            <button class="r-loc" data-act="move" data-id="${esc(i.id)}">${PIN}${esc(i.loc)}</button>
-          </div>
-          <button class="btn small ghost" data-act="refill" data-id="${esc(i.id)}">${i.buy > 0 ? "＋" + i.buy + " 채웠어요" : "✨ 채웠어요"}</button>
-        </div>`;
+            <span class="r-meta">남은 ${i.count}개 · ${esc(i.loc)}</span>
+          </div>`,
+          `<button type="button" class="mini-btn refill" data-act="refill" data-id="${esc(i.id)}">${i.buy > 0 ? "＋" + i.buy + " 채움" : "채움"}</button>
+           <button type="button" class="mini-btn" data-act="tododel" data-id="${esc(i.id)}">삭제</button>`
+        );
       });
       foodBuys.forEach(i => {
-        h += `<div class="row">
-          <div class="r-col">
+        h += swipeRow(
+          i.id,
+          "tododel",
+          `<div class="r-col">
             <button class="r-main" data-act="fedit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}<span class="bd low">사야해</span></span></button>
             <span class="r-meta">식료품 · 남은 ${i.count}개</span>
-          </div>
-          <button class="btn small ghost" data-act="fqty" data-d="1" data-id="${esc(i.id)}">＋1 채웠어요</button>
-        </div>`;
+          </div>`,
+          `<button type="button" class="mini-btn refill" data-act="fqty" data-d="1" data-id="${esc(i.id)}">＋1 채움</button>
+           <button type="button" class="mini-btn" data-act="tododel" data-id="${esc(i.id)}">삭제</button>`
+        );
       });
       h += `</div>`;
       $("view").dataset.shareText = "🛒 사야 할 것\n" + shareLines.join("\n");
@@ -778,6 +811,111 @@ function render() {
   }).join("");
 }
 
+/* ---------- 우→좌 스와이프 삭제 제스처 ---------- */
+function runDeleteAction(act, id) {
+  if (act === "del") deleteItem(id);
+  else if (act === "fdel") deleteFood(id);
+  else if (act === "tododel") removeTodoItem(id);
+}
+
+(() => {
+  let active = null, suppressed = false;
+  const view = $("view");
+
+  view.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    const rowEl = e.target.closest(".sw-wrap > .row");
+    if (!rowEl) return;
+    active = {
+      rowEl,
+      wrap: rowEl.parentElement,
+      startX: e.clientX,
+      startY: e.clientY,
+      dx: 0,
+      locked: false,
+      pointerId: e.pointerId
+    };
+    rowEl.classList.add("dragging");
+  });
+
+  view.addEventListener("pointermove", e => {
+    if (!active || e.pointerId !== active.pointerId) return;
+    const mx = e.clientX - active.startX;
+    const my = e.clientY - active.startY;
+    if (!active.locked) {
+      if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) {
+        active.locked = true;
+        try { active.rowEl.setPointerCapture(e.pointerId); } catch {}
+      } else if (Math.abs(my) > 12) {
+        active = null;
+        return;
+      }
+    }
+    if (!active.locked) return;
+    active.dx = Math.max(-130, Math.min(0, mx));
+    active.rowEl.style.transform = `translateX(${active.dx}px)`;
+  });
+
+  const endSwipe = e => {
+    if (!active || (e && e.pointerId !== active.pointerId)) return;
+    const cur = active;
+    active = null;
+    cur.rowEl.classList.remove("dragging");
+    if (!cur.locked) return;
+    suppressed = true;
+    setTimeout(() => { suppressed = false; }, 220);
+    if (cur.dx <= -76) {
+      cur.rowEl.style.transform = "translateX(-100%)";
+      setTimeout(() => runDeleteAction(cur.wrap.dataset.swAct, cur.wrap.dataset.swId), 140);
+    } else {
+      cur.rowEl.style.transform = "";
+    }
+  };
+
+  view.addEventListener("pointerup", endSwipe);
+  view.addEventListener("pointercancel", endSwipe);
+
+  view.addEventListener("click", e => {
+    if (suppressed) { e.stopPropagation(); return; }
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = b.dataset.act, id = b.dataset.id;
+    if (a === "qty") changeQty(id, Number(b.dataset.d));
+    if (a === "fqty") foodQty(id, Number(b.dataset.d));
+    if (a === "fbuy") markFoodNeedBuy(id);
+    if (a === "fedit") openEditFood(id);
+    if (a === "fdel") deleteFood(id);
+    if (a === "tododel") removeTodoItem(id);
+    if (a === "fnew") openAddFood(b.dataset.q || "");
+    if (a === "edit") openEdit(id);
+    if (a === "del") deleteItem(id);
+    if (a === "new") openAdd(b.dataset.q || "");
+    if (a === "share") shareText($("view").dataset.shareText || "");
+    if (a === "refill") refill(id);
+    if (a === "recent") { $("search").value = b.dataset.q; render(); }
+    if (a === "rename") {
+      const old = b.dataset.loc;
+      ask("세부 위치 이름 변경", `'${roomOf(old)}'의 세부 위치 이름`, spotOf(old), "text", v => {
+        const nl = roomOf(old) + " " + v.trim().replace(/\s+/g, " ");
+        if (nl === old) return;
+        allItems.filter(i => i.loc === old).forEach(i => upd(i.id, { loc: nl }));
+        toast("세부 위치 이름을 바꿨어요");
+      });
+    }
+    if (a === "renameRoom") {
+      const old = b.dataset.room;
+      ask("방 이름 변경", "새 방 이름 (띄어쓰기 없이)", old, "text", v => {
+        v = v.replace(/\s+/g, ""); if (!v || v === old) return;
+        allItems.filter(i => roomOf(i.loc) === old).forEach(i => { const sp = spotOf(i.loc); upd(i.id, { loc: v + (sp ? " " + sp : "") }); });
+        toast("방 이름을 바꿨어요");
+      });
+    }
+    if (a === "move") {
+      const it = allItems.find(i => i.id === id);
+      if (it) openMoveLoc(it, v => { if (v === it.loc) return; upd(id, { loc: v }); toast("보관 위치를 이동했어요 📍"); });
+    }
+  }, true);
+})();
+
 /* ---------- 이벤트 ---------- */
 const switchTab = nextTab => { tab = nextTab; render(); window.scrollTo(0, 0); };
 
@@ -795,44 +933,6 @@ $("clr").onclick = () => { $("search").value = ""; render(); $("search").focus()
 document.querySelectorAll(".nav [data-tab]").forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
 $("stats").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) switchTab(b.dataset.tab); });
 $("navAdd").onclick = () => tab === "food" ? openAddFood("") : openAdd("");
-
-$("view").addEventListener("click", e => {
-  const b = e.target.closest("[data-act]"); if (!b) return;
-  const a = b.dataset.act, id = b.dataset.id;
-  if (a === "qty") changeQty(id, Number(b.dataset.d));
-  if (a === "fqty") foodQty(id, Number(b.dataset.d));
-  if (a === "fbuy") markFoodNeedBuy(id);
-  if (a === "fedit") openEditFood(id);
-  if (a === "fdel") deleteFood(id);
-  if (a === "fnew") openAddFood(b.dataset.q || "");
-  if (a === "edit") openEdit(id);
-  if (a === "del") deleteItem(id);
-  if (a === "new") openAdd(b.dataset.q || "");
-  if (a === "share") shareText($("view").dataset.shareText || "");
-  if (a === "refill") refill(id);
-  if (a === "recent") { $("search").value = b.dataset.q; render(); }
-  if (a === "rename") {
-    const old = b.dataset.loc;
-    ask("세부 위치 이름 변경", `'${roomOf(old)}'의 세부 위치 이름`, spotOf(old), "text", v => {
-      const nl = roomOf(old) + " " + v.trim().replace(/\s+/g, " ");
-      if (nl === old) return;
-      allItems.filter(i => i.loc === old).forEach(i => upd(i.id, { loc: nl }));
-      toast("세부 위치 이름을 바꿨어요");
-    });
-  }
-  if (a === "renameRoom") {
-    const old = b.dataset.room;
-    ask("방 이름 변경", "새 방 이름 (띄어쓰기 없이)", old, "text", v => {
-      v = v.replace(/\s+/g, ""); if (!v || v === old) return;
-      allItems.filter(i => roomOf(i.loc) === old).forEach(i => { const sp = spotOf(i.loc); upd(i.id, { loc: v + (sp ? " " + sp : "") }); });
-      toast("방 이름을 바꿨어요");
-    });
-  }
-  if (a === "move") {
-    const it = allItems.find(i => i.id === id);
-    if (it) openMoveLoc(it, v => { if (v === it.loc) return; upd(id, { loc: v }); toast("보관 위치를 이동했어요 📍"); });
-  }
-});
 
 /* ---------- 시트 아래로 끌어 닫기 ---------- */
 (() => {
