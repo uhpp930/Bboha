@@ -25,12 +25,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hidden{display:none!important}
 .wrap{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:flex-start;justify-content:space-between;margin:4px 0 12px;gap:8px}
-.brand-pill{display:inline-flex;align-items:center;gap:8px;background:var(--sf);border:1.5px solid var(--line);border-radius:16px;padding:6px 13px 6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.brand-mark{width:28px;height:28px;border-radius:10px;background:var(--ac);color:var(--ac-t);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.brand-mark svg{width:17px;height:17px;stroke-width:2.3}
-.brand{font-size:21px;margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.1;color:var(--ink)}
+.brand{display:inline-flex;align-items:center;gap:6px;font-size:24px;margin:0;font-weight:900;letter-spacing:-.035em;line-height:1.15;color:var(--ink)}
 .brand em{font-style:normal;color:var(--ac)}
-.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin:6px 0 0 2px}
+.top small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin:6px 0 0 1px}
 .top small.err{color:var(--warn)}
 .top-r{display:flex;align-items:center;flex-shrink:0}
 .ibtn{background:var(--sf);border:1px solid var(--line);color:var(--ink);border-radius:12px;height:36px;min-width:36px;padding:0 10px;font-size:13px;font-weight:700;margin-left:6px}
@@ -51,7 +48,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .chip{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
 .chip.on{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
 .chip.add{border-style:dashed;color:var(--ac)}
-.chip.go{border-color:var(--ac);background:var(--ac-soft);color:var(--ac);font-weight:800}
 .cap{font-size:13px;color:var(--sub);margin:16px 4px 8px;font-weight:600}
 .list{background:var(--sf);border-radius:20px;border:1px solid var(--line);padding:0 16px}
 .row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
@@ -62,8 +58,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .r-loc{display:inline-flex;align-items:center;gap:4px;background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:3px 11px 3px 8px;font-size:14px;font-weight:700;border:0}
 .r-loc svg{width:14px;height:14px}
 .r-meta{font-size:12px;color:var(--sub)}
-.r-act{display:flex;gap:8px;margin-top:4px}
+.r-act{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
 .r-act button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700}
+.r-act .buy{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
 .r-act .del{color:var(--warn)}
 .bd{display:inline-block;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
 .bd.low{background:var(--warn-soft);color:var(--warn)}
@@ -143,16 +140,13 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <div id="app" class="wrap hidden">
   <div class="top">
     <div>
-      <div class="brand-pill">
-        <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z"/><path d="M9.5 21.5v-6h5v6"/></svg></span>
-        <h1 class="brand">뽀송<em>하우스</em></h1>
-      </div>
+      <h1 class="brand">뽀송<em>하우스</em></h1>
       <div class="ddays" id="ddays"></div>
       <small id="status">연결 중…</small>
     </div>
     <div class="top-r">
-      <button id="themeSheetBtn" class="ibtn">색테마</button>
       <button id="modeBtn" class="ibtn" aria-label="밝기 모드">◐</button>
+      <button id="themeSheetBtn" class="ibtn">색테마</button>
     </div>
   </div>
   <div class="stats" id="stats"></div>
@@ -183,7 +177,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const BUILD = "2026.12.04.3";
+const BUILD = "2026.12.04.4";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -457,6 +451,7 @@ function start() {
         id: d.id, kind: String(x.kind || ""), name: String(x.name || ""), loc: String(x.loc || ""),
         count: x.count == null ? 1 : Math.max(0, Number(x.count) || 0),
         min: Math.max(0, Number(x.min) || 0), buy: Math.max(0, Number(x.buy) || 0),
+        needBuy: !!x.needBuy,
         exp: String(x.exp || ""), memo: String(x.memo || "")
       };
     }).filter(i => i.name).sort((a, b) => ko(a.name, b.name));
@@ -483,6 +478,7 @@ function daysLeft(exp) {
   return Math.round((new Date(y, m - 1, d) - today) / 86400000);
 }
 const isLow = i => i.count <= 0 || (i.min > 0 && i.count <= i.min);
+const isFoodNeedBuy = i => i.count <= 0 || i.needBuy;
 const isSoon = i => { const d = daysLeft(i.exp); return d !== null && d <= SOON; };
 function badges(i) {
   let h = "";
@@ -519,7 +515,7 @@ function deleteItem(id) {
 function refill(id) {
   const it = allItems.find(i => i.id === id); if (!it) return;
   const doIt = n => {
-    const d = { count: increment(n) }; if (!it.buy) d.buy = n;
+    const d = { count: increment(n), needBuy: false }; if (!it.buy) d.buy = n;
     upd(id, d);
     toast(`${n}개 채웠어요`, "되돌리기", () => upd(id, { count: increment(-n) }));
   };
@@ -544,17 +540,25 @@ function openMoveLoc(item, cb) {
 function foodQty(id, d) {
   const it = allFoods.find(i => i.id === id);
   if (!it || it.count + d < 0) return;
-  upd(id, { count: increment(d) });
+  const nextCount = it.count + d;
+  const patch = { count: increment(d) };
+  if (nextCount > 0 && d > 0) patch.needBuy = false;
+  upd(id, patch);
+}
+function markFoodNeedBuy(id) {
+  const it = allFoods.find(i => i.id === id); if (!it) return;
+  upd(id, { needBuy: true });
+  toast(`'${it.name}' 장볼까요에 추가했어요 🛒`);
 }
 function addFood(name, count) {
   const dup = allFoods.find(i => norm(i.name) === norm(name));
-  if (dup) { upd(dup.id, { count: increment(count) }); toast(`이미 있어서 ${count}개 더했어요`); }
-  else { run(() => addDoc(col, { kind: "food", name, loc: "", count, createdAt: new Date() })); toast("식료품을 등록했어요 🍎"); }
+  if (dup) { upd(dup.id, { count: increment(count), needBuy: false }); toast(`이미 있어서 ${count}개 더했어요`); }
+  else { run(() => addDoc(col, { kind: "food", name, loc: "", count, needBuy: false, createdAt: new Date() })); toast("식료품을 등록했어요 🍎"); }
 }
 function deleteFood(id) {
   const it = allFoods.find(i => i.id === id); if (!it) return;
   run(() => deleteDoc(doc(db, "items", id)));
-  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { kind: "food", name: it.name, loc: "", count: it.count, createdAt: new Date() })));
+  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { kind: "food", name: it.name, loc: "", count: it.count, needBuy: it.needBuy, createdAt: new Date() })));
 }
 function openAddFood(pref) {
   openSheet("식료품 등록", `
@@ -582,7 +586,10 @@ function openEditFood(id) {
   $("gSave").onclick = () => {
     const name = $("gName").value.trim();
     if (!name) return toast("이름은 비워둘 수 없어요");
-    closeSheet(); upd(id, { name, count: Math.max(0, parseInt($("gCount").value) || 0) }); toast("저장했어요");
+    const nextCount = Math.max(0, parseInt($("gCount").value) || 0);
+    closeSheet();
+    upd(id, { name, count: nextCount, ...(nextCount > 0 ? { needBuy: false } : {}) });
+    toast("저장했어요");
   };
 }
 
@@ -651,14 +658,20 @@ const row = (i, noLoc) => `
     <div class="qty"><button data-act="qty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="qty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
   </div>`;
 
-const frow = i => `
+const frow = i => {
+  const flagged = isFoodNeedBuy(i);
+  return `
   <div class="row">
     <div class="r-col">
-      <button class="r-main" data-act="fedit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${i.count <= 0 ? `<span class="bd low">다 먹음</span>` : ""}</span></button>
-      <div class="r-act"><button class="del" data-act="fdel" data-id="${esc(i.id)}">🗑 삭제</button></div>
+      <button class="r-main" data-act="fedit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${flagged ? `<span class="bd low">사야해</span>` : ""}</span></button>
+      <div class="r-act">
+        <button class="buy" data-act="fbuy" data-id="${esc(i.id)}">${flagged ? "✓ 사야해" : "🛒 사야해"}</button>
+        <button class="del" data-act="fdel" data-id="${esc(i.id)}">🗑 삭제</button>
+      </div>
     </div>
     <div class="qty"><button data-act="fqty" data-d="-1" data-id="${esc(i.id)}" aria-label="하나 줄이기">−</button><b>${i.count}</b><button data-act="fqty" data-d="1" data-id="${esc(i.id)}" aria-label="하나 늘리기">＋</button></div>
   </div>`;
+};
 
 const EMPTY_ILL = `<svg class="ill" viewBox="0 0 100 100">
   <circle cx="50" cy="35" r="14" fill="var(--ac-soft)" stroke="var(--ac)" stroke-width="2.5"/>
@@ -675,22 +688,17 @@ const filtered = () => { const q = norm($("search").value); return allItems.filt
 function renderFood() {
   const v = $("view"), raw = $("search").value.trim(), q = norm(raw);
   const list = allFoods.filter(i => matchQuery(i, q));
-  const outAll = allFoods.filter(i => i.count <= 0).length;
-  const goChip = `<div class="chips"><button type="button" class="chip go" data-act="goTodo">🛒 장봐야지${outAll ? ` (${outAll})` : ""} →</button></div>`;
-  if (!allFoods.length) { v.innerHTML = `${goChip}<div class="empty"><p>식료품을 등록해 보세요<br>위치 없이 개수만 관리해요</p><button class="btn small" data-act="fnew">첫 식료품 등록하기</button></div>`; return; }
-  if (!list.length) { v.innerHTML = `${goChip}<div class="empty"><p>‘${esc(raw)}’ 식료품이 없어요</p><button class="btn small" data-act="fnew" data-q="${esc(raw)}">이 이름으로 등록하기</button></div>`; return; }
-  const out = list.filter(i => i.count <= 0), rest = list.filter(i => i.count > 0);
-  let h = goChip;
-  if (out.length) h += `<div class="gh"><div><b>🛒 다 먹은 것</b><span>${out.length}개</span></div><button class="tx" data-act="fshare">공유하기</button></div><div class="list">${out.map(frow).join("")}</div>`;
-  if (rest.length) h += `<div class="gh"><div><b>🍎 식료품</b><span>${rest.length}개</span></div></div><div class="list">${rest.map(frow).join("")}</div>`;
-  v.innerHTML = h;
+  if (!allFoods.length) { v.innerHTML = `<div class="empty"><p>식료품을 등록해 보세요<br>위치 없이 개수만 관리해요</p><button class="btn small" data-act="fnew">첫 식료품 등록하기</button></div>`; return; }
+  if (!list.length) { v.innerHTML = `<div class="empty"><p>‘${esc(raw)}’ 식료품이 없어요</p><button class="btn small" data-act="fnew" data-q="${esc(raw)}">이 이름으로 등록하기</button></div>`; return; }
+  v.innerHTML = `<div class="gh"><div><b>🍎 식료품</b><span>${list.length}개</span></div></div><div class="list">${list.map(frow).join("")}</div>`;
 }
 
 function render() {
   const raw = $("search").value.trim();
   $("clr").classList.toggle("hidden", !raw);
   document.querySelectorAll(".nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
-  const todoN = allItems.filter(i => isLow(i) || isSoon(i)).length;
+  const foodNeedN = allFoods.filter(isFoodNeedBuy).length;
+  const todoN = allItems.filter(i => isLow(i) || isSoon(i)).length + foodNeedN;
   $("dot").textContent = todoN; $("dot").classList.toggle("hidden", !todoN);
   $("nameList").innerHTML = [...new Set(allItems.map(i => i.name))].sort(ko).map(n => `<option value="${esc(n)}">`).join("");
   $("foodList").innerHTML = [...new Set(allFoods.map(i => i.name))].sort(ko).map(n => `<option value="${esc(n)}">`).join("");
@@ -702,14 +710,22 @@ function render() {
   if (tab === "food") { renderFood(); return; }
 
   const list = filtered(), v = $("view");
-  if (!allItems.length) { v.innerHTML = `<div class="empty"><p>아직 등록된 물건이 없어요</p><button class="btn small" data-act="new">첫 물건 등록하기</button></div>`; return; }
+  if (!allItems.length && !allFoods.length) { v.innerHTML = `<div class="empty"><p>아직 등록된 물건이 없어요</p><button class="btn small" data-act="new">첫 물건 등록하기</button></div>`; return; }
 
   if (tab === "todo") {
-    const lows = list.filter(isLow), soon = list.filter(isSoon).sort((a, b) => daysLeft(a.exp) - daysLeft(b.exp));
-    if (!lows.length && !soon.length) { v.innerHTML = `<div class="empty">${EMPTY_ILL}<p style="font-weight:700;">모든 물건이 뽀송하게 채워져 있어요! 🧸🛒</p></div>`; return; }
+    const q = norm($("search").value);
+    const lows = list.filter(isLow);
+    const foodBuys = allFoods.filter(i => isFoodNeedBuy(i) && matchQuery(i, q));
+    const soon = list.filter(isSoon).sort((a, b) => daysLeft(a.exp) - daysLeft(b.exp));
+    if (!lows.length && !foodBuys.length && !soon.length) { v.innerHTML = `<div class="empty">${EMPTY_ILL}<p style="font-weight:700;">모든 물건이 뽀송하게 채워져 있어요! 🧸🛒</p></div>`; return; }
     let h = "";
-    if (lows.length) {
-      h += `<div class="gh"><div><b>🛒 장볼 물건 목록</b><span>${lows.length}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
+    const shareLines = [
+      ...lows.map(i => `- ${i.name} (${i.count <= 0 ? "다 씀" : "남은 " + i.count + "개"})`),
+      ...foodBuys.map(i => `- ${i.name} [식료품 · 남은 ${i.count}개]`)
+    ];
+    if (lows.length || foodBuys.length) {
+      const totalBuy = lows.length + foodBuys.length;
+      h += `<div class="gh"><div><b>🛒 장볼 물건 목록</b><span>${totalBuy}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
       lows.forEach(i => {
         h += `<div class="row">
           <div class="r-col">
@@ -720,7 +736,17 @@ function render() {
           <button class="btn small ghost" data-act="refill" data-id="${esc(i.id)}">${i.buy > 0 ? "＋" + i.buy + " 채웠어요" : "✨ 채웠어요"}</button>
         </div>`;
       });
+      foodBuys.forEach(i => {
+        h += `<div class="row">
+          <div class="r-col">
+            <button class="r-main" data-act="fedit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}<span class="bd low">사야해</span></span></button>
+            <span class="r-meta">식료품 · 남은 ${i.count}개</span>
+          </div>
+          <button class="btn small ghost" data-act="fqty" data-d="1" data-id="${esc(i.id)}">＋1 채웠어요</button>
+        </div>`;
+      });
       h += `</div>`;
+      $("view").dataset.shareText = "🛒 사야 할 것\n" + shareLines.join("\n");
     }
     if (soon.length) h += `<div class="gh"><div><b>⏰ 소비기한 임박</b><span>${soon.length}개</span></div></div><div class="list">${soon.map(i => row(i, false)).join("")}</div>`;
     v.innerHTML = h; return;
@@ -773,17 +799,16 @@ $("navAdd").onclick = () => tab === "food" ? openAddFood("") : openAdd("");
 $("view").addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
-  if (a === "goTodo") switchTab("todo");
   if (a === "qty") changeQty(id, Number(b.dataset.d));
   if (a === "fqty") foodQty(id, Number(b.dataset.d));
+  if (a === "fbuy") markFoodNeedBuy(id);
   if (a === "fedit") openEditFood(id);
   if (a === "fdel") deleteFood(id);
   if (a === "fnew") openAddFood(b.dataset.q || "");
-  if (a === "fshare") shareText("🛒 식료품 살 것\n" + allFoods.filter(i => i.count <= 0).map(i => `- ${i.name}`).join("\n"));
   if (a === "edit") openEdit(id);
   if (a === "del") deleteItem(id);
   if (a === "new") openAdd(b.dataset.q || "");
-  if (a === "share") shareText("🛒 사야 할 것\n" + allItems.filter(isLow).map(i => `- ${i.name} (${i.count <= 0 ? "다 씀" : "남은 " + i.count + "개"})`).join("\n"));
+  if (a === "share") shareText($("view").dataset.shareText || "");
   if (a === "refill") refill(id);
   if (a === "recent") { $("search").value = b.dataset.q; render(); }
   if (a === "rename") {
