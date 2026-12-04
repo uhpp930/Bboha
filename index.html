@@ -54,7 +54,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sw-wrap{position:relative;border-top:1px solid var(--line);overflow:hidden}
 .sw-wrap:first-child{border-top:0}
 .sw-bg{position:absolute;inset:0;background:var(--warn);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-size:13px;font-weight:800}
-.sw-bg button{background:none;border:0;color:#fff;font-weight:800;font-size:13px;padding:6px 8px}
+.sw-bg button{background:none;border:0;color:#fff;font-weight:800;font-size:13px;padding:6px 8px;min-width:104px;height:100%;display:flex;align-items:center;justify-content:center}
+.sw-wrap.open .row{transform:translateX(-104px)}
+.sw-wrap.open .sw-bg{opacity:1}
+.sw-bg{opacity:1;transition:opacity .16s ease}
+.sw-wrap .row{will-change:transform}
 .row{position:relative;z-index:1;background:var(--sf);display:flex;align-items:center;gap:8px;padding:9px 12px;transition:transform .16s ease;touch-action:pan-y}
 .row.dragging{transition:none}
 .r-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
@@ -112,6 +116,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .toast button{background:none;border:0;color:var(--ac);font-weight:800;padding:0;filter:brightness(1.4)}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ac);color:var(--ac-t);padding:10px 12px 10px 16px;border-radius:16px;display:flex;gap:12px;align-items:center;font-size:14px;font-weight:700;z-index:35;max-width:92vw;white-space:nowrap}
 .upd button{background:var(--ac-t);color:var(--ac);border:0;border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px}
+.history-box{border:1px solid var(--line);border-radius:14px;padding:12px;margin:2px 0 14px;background:var(--bg)}
+.history-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
+.history-head span,.history-empty{font-size:12px;color:var(--sub)}
+.history-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.history-row b{color:var(--ac);white-space:nowrap}
+.history-empty{margin:8px 0 2px;line-height:1.5}
 .foot{margin:24px 0 0;text-align:center;font-size:12px;color:var(--sub)}
 .foot button{background:none;border:0;color:var(--ac);font-weight:700;font-size:12px;padding:2px 4px}
 .login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center}
@@ -183,9 +193,9 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc, increment, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const BUILD = "2026.12.04.5";
+const BUILD = "2026.12.04.6";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -460,7 +470,8 @@ function start() {
         count: x.count == null ? 1 : Math.max(0, Number(x.count) || 0),
         min: Math.max(0, Number(x.min) || 0), buy: Math.max(0, Number(x.buy) || 0),
         needBuy: !!x.needBuy,
-        exp: String(x.exp || ""), memo: String(x.memo || "")
+        exp: String(x.exp || ""), memo: String(x.memo || ""),
+        purchaseHistory: Array.isArray(x.purchaseHistory) ? x.purchaseHistory : []
       };
     }).filter(i => i.name).sort((a, b) => ko(a.name, b.name));
     allFoods = all.filter(i => i.kind === "food");
@@ -517,8 +528,9 @@ function addOrMerge(name, loc, count) {
 }
 function deleteItem(id) {
   const it = allItems.find(i => i.id === id); if (!it) return;
+  const { id: _id, ...data } = it;
   run(() => deleteDoc(doc(db, "items", id)));
-  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { name: it.name, loc: it.loc, count: it.count, min: it.min, buy: it.buy, exp: it.exp, memo: it.memo, createdAt: new Date() })));
+  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => setDoc(doc(db, "items", id), data)));
 }
 function removeTodoItem(id) {
   const it = allItems.find(i => i.id === id);
@@ -538,12 +550,14 @@ function removeTodoItem(id) {
 function refill(id) {
   const it = allItems.find(i => i.id === id); if (!it) return;
   const doIt = n => {
-    const d = { count: increment(n), needBuy: false }; if (!it.buy) d.buy = n;
+    const entry = { qty: n, at: new Date().toISOString() };
+    const d = { count: increment(n), needBuy: false, purchaseHistory: arrayUnion(entry) };
+    if (!it.buy) d.buy = n;
     upd(id, d);
-    toast(`${n}개 채웠어요`, "되돌리기", () => upd(id, { count: increment(-n) }));
+    toast(`${n}개 채웠어요`, "되돌리기", () => upd(id, { count: increment(-n), purchaseHistory: arrayRemove(entry) }));
   };
   if (it.buy > 0) doIt(it.buy);
-  else ask("채우기", `'${it.name}' 몇 개 채웠나요? (다음부터는 한 번에 채워요)`, 1, "number", v => doIt(Math.max(1, parseInt(v) || 1)));
+  else ask("채우기", `'${it.name}' 몇 개 구입했나요?`, 1, "number", v => doIt(Math.max(1, parseInt(v) || 1)));
 }
 function ask(title, label, val, type, cb) {
   openSheet(title, `<label class="lb" for="qIn">${esc(label)}</label><input id="qIn" class="in" type="${type}" ${type === "number" ? 'inputmode="numeric" min="1"' : ""}><button id="qGo" class="btn">확인</button>`);
@@ -580,8 +594,9 @@ function addFood(name, count) {
 }
 function deleteFood(id) {
   const it = allFoods.find(i => i.id === id); if (!it) return;
+  const { id: _id, ...data } = it;
   run(() => deleteDoc(doc(db, "items", id)));
-  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => addDoc(col, { kind: "food", name: it.name, loc: "", count: it.count, needBuy: it.needBuy, createdAt: new Date() })));
+  toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => setDoc(doc(db, "items", id), { ...data, kind: "food" })));
 }
 function openAddFood(pref) {
   openSheet("식료품 등록", `
@@ -651,6 +666,10 @@ function openEdit(id) {
     <div class="hint">정해두면 '채웠어요'를 한 번만 눌러도 이 수량만큼 채워져요. 0이면 매번 물어봐요.</div>
     <label class="lb" for="eExp">소비기한 (선택)</label><input id="eExp" class="in" type="date">
     <label class="lb" for="eMemo">메모 (선택)</label><input id="eMemo" class="in" placeholder="예: 개봉일 12/1" autocomplete="off">
+    <div class="history-box">
+      <div class="history-head"><b>🧾 구입 이력</b><span>${(it.purchaseHistory || []).length}건</span></div>
+      ${(it.purchaseHistory || []).length ? [...it.purchaseHistory].sort((a,b) => String(b.at || "").localeCompare(String(a.at || ""))).map(x => `<div class="history-row"><span>${esc(x.at ? new Date(x.at).toLocaleString("ko-KR", {year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}) : "날짜 정보 없음")}</span><b>+${Math.max(0, Number(x.qty) || 0)}개</b></div>`).join("") : `<p class="history-empty">아직 구입 이력이 없어요. 장볼까요에서 ‘채움’을 누르면 기록돼요.</p>`}
+    </div>
     <div class="two"><button id="eDel" class="btn ghost danger">삭제</button><button id="eSave" class="btn">저장</button></div>`);
   const pk = mountPicker(it.loc);
   $("eName").value = it.name; $("eExp").value = it.exp; $("eMemo").value = it.memo;
@@ -670,9 +689,9 @@ function openEdit(id) {
 }
 
 /* ---------- 렌더링 (컴팩트 행 + 우→좌 스와이프 삭제) ---------- */
-const swipeRow = (id, delAct, mainHtml, sideHtml) => `
+const swipeRow = (id, delAct, mainHtml, sideHtml, actionLabel = "🗑 삭제") => `
   <div class="sw-wrap" data-sw-id="${esc(id)}" data-sw-act="${esc(delAct)}">
-    <div class="sw-bg"><button type="button" data-act="${esc(delAct)}" data-id="${esc(id)}">🗑 삭제</button></div>
+    <div class="sw-bg"><button type="button" data-act="${esc(delAct)}" data-id="${esc(id)}">${esc(actionLabel)}</button></div>
     <div class="row">${mainHtml}<div class="r-side">${sideHtml}</div></div>
   </div>`;
 
@@ -762,8 +781,8 @@ function render() {
             <button class="r-main" data-act="edit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}${badges(i)}</span></button>
             <span class="r-meta">남은 ${i.count}개 · ${esc(i.loc)}</span>
           </div>`,
-          `<button type="button" class="mini-btn refill" data-act="refill" data-id="${esc(i.id)}">${i.buy > 0 ? "＋" + i.buy + " 채움" : "채움"}</button>
-           <button type="button" class="mini-btn" data-act="tododel" data-id="${esc(i.id)}">삭제</button>`
+          `<button type="button" class="mini-btn refill" data-act="refill" data-id="${esc(i.id)}">${i.buy > 0 ? "＋" + i.buy + " 채움" : "채움"}</button>`,
+          "목록에서 빼기"
         );
       });
       foodBuys.forEach(i => {
@@ -774,8 +793,8 @@ function render() {
             <button class="r-main" data-act="fedit" data-id="${esc(i.id)}"><span class="r-name">${esc(i.name)}<span class="bd low">사야해</span></span></button>
             <span class="r-meta">식료품 · 남은 ${i.count}개</span>
           </div>`,
-          `<button type="button" class="mini-btn refill" data-act="fqty" data-d="1" data-id="${esc(i.id)}">＋1 채움</button>
-           <button type="button" class="mini-btn" data-act="tododel" data-id="${esc(i.id)}">삭제</button>`
+          `<button type="button" class="mini-btn refill" data-act="fqty" data-d="1" data-id="${esc(i.id)}">＋1 채움</button>`,
+          "목록에서 빼기"
         );
       });
       h += `</div>`;
@@ -811,7 +830,7 @@ function render() {
   }).join("");
 }
 
-/* ---------- 우→좌 스와이프 삭제 제스처 ---------- */
+/* ---------- 우→좌 스와이프: 삭제/목록 제외 버튼 노출 ---------- */
 function runDeleteAction(act, id) {
   if (act === "del") deleteItem(id);
   else if (act === "fdel") deleteFood(id);
@@ -820,64 +839,66 @@ function runDeleteAction(act, id) {
 
 (() => {
   let active = null, suppressed = false;
-  const view = $("view");
+  const view = $("view"), OPEN_X = 104, THRESHOLD = 42;
+
+  const closeRows = except => {
+    view.querySelectorAll(".sw-wrap.open").forEach(w => {
+      if (w !== except) { w.classList.remove("open"); const r = w.querySelector(":scope > .row"); if (r) r.style.transform = ""; }
+    });
+  };
 
   view.addEventListener("pointerdown", e => {
-    if (e.target.closest("button")) return;
     const rowEl = e.target.closest(".sw-wrap > .row");
     if (!rowEl) return;
-    active = {
-      rowEl,
-      wrap: rowEl.parentElement,
-      startX: e.clientX,
-      startY: e.clientY,
-      dx: 0,
-      locked: false,
-      pointerId: e.pointerId
-    };
-    rowEl.classList.add("dragging");
+    const wrap = rowEl.parentElement;
+    active = { rowEl, wrap, startX:e.clientX, startY:e.clientY, dx:0, locked:false, wasOpen:wrap.classList.contains("open"), pointerId:e.pointerId };
   });
 
   view.addEventListener("pointermove", e => {
     if (!active || e.pointerId !== active.pointerId) return;
-    const mx = e.clientX - active.startX;
-    const my = e.clientY - active.startY;
+    const mx = e.clientX - active.startX, my = e.clientY - active.startY;
     if (!active.locked) {
-      if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) {
+      if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.25) {
         active.locked = true;
+        closeRows(active.wrap);
         try { active.rowEl.setPointerCapture(e.pointerId); } catch {}
-      } else if (Math.abs(my) > 12) {
-        active = null;
-        return;
-      }
+      } else if (Math.abs(my) > 12) { active = null; return; }
     }
     if (!active.locked) return;
-    active.dx = Math.max(-130, Math.min(0, mx));
+    const base = active.wasOpen ? -OPEN_X : 0;
+    active.dx = Math.max(-OPEN_X, Math.min(0, base + mx));
     active.rowEl.style.transform = `translateX(${active.dx}px)`;
   });
 
   const endSwipe = e => {
     if (!active || (e && e.pointerId !== active.pointerId)) return;
-    const cur = active;
-    active = null;
-    cur.rowEl.classList.remove("dragging");
+    const cur = active; active = null;
     if (!cur.locked) return;
     suppressed = true;
-    setTimeout(() => { suppressed = false; }, 220);
-    if (cur.dx <= -76) {
-      cur.rowEl.style.transform = "translateX(-100%)";
-      setTimeout(() => runDeleteAction(cur.wrap.dataset.swAct, cur.wrap.dataset.swId), 140);
-    } else {
-      cur.rowEl.style.transform = "";
-    }
+    setTimeout(() => { suppressed = false; }, 260);
+    const open = cur.dx <= -THRESHOLD;
+    cur.wrap.classList.toggle("open", open);
+    cur.rowEl.style.transform = open ? `translateX(-${OPEN_X}px)` : "";
+    if (!open) cur.wrap.classList.remove("open");
   };
-
   view.addEventListener("pointerup", endSwipe);
   view.addEventListener("pointercancel", endSwipe);
 
   view.addEventListener("click", e => {
-    if (suppressed) { e.stopPropagation(); return; }
-    const b = e.target.closest("[data-act]"); if (!b) return;
+    const actionButton = e.target.closest(".sw-bg [data-act]");
+    if (actionButton) {
+      e.stopPropagation();
+      const w = actionButton.closest(".sw-wrap");
+      const act = actionButton.dataset.act, id = actionButton.dataset.id;
+      w?.classList.remove("open");
+      runDeleteAction(act, id);
+      return;
+    }
+    if (suppressed) { e.stopPropagation(); e.preventDefault(); return; }
+    const b = e.target.closest("[data-act]"); if (!b) {
+      if (!e.target.closest(".sw-wrap")) closeRows(null);
+      return;
+    }
     const a = b.dataset.act, id = b.dataset.id;
     if (a === "qty") changeQty(id, Number(b.dataset.d));
     if (a === "fqty") foodQty(id, Number(b.dataset.d));
