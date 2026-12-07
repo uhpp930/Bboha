@@ -11,20 +11,26 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <title>뽀송하우스</title>
+<script>
+// 첫 화면이 깜빡이지 않도록 저장된 테마를 가장 먼저 적용
+(function(){try{var t=localStorage.getItem("bb-theme")||"auto",p=localStorage.getItem("bb-palette"),d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches),r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");if(p&&p!=="sage")r.setAttribute("data-palette",p)}catch(e){}})();
+</script>
 <style>
 :root{--bg:#EDF1EA;--sf:#FBFCFA;--ink:#1F2B25;--sub:#6A786F;--line:#DDE4DB;--ac:#2F6B52;--ac-t:#fff;--ac-soft:#DCEBE2;--warn:#D6451F;--warn-soft:#FBE3DB;--sun:#7A5A00;--sun-soft:#F6E6B4}
 :root[data-palette="peach"]{--bg:#FBF3E8;--sf:#FFFDF9;--ink:#31251D;--sub:#7D695B;--line:#EEDFD0;--ac:#C96A42;--ac-t:#fff;--ac-soft:#FBE4D8}
 :root[data-palette="wood"]{--bg:#F2ECE4;--sf:#FCF9F5;--ink:#29211B;--sub:#74665B;--line:#E1D7CC;--ac:#7A5438;--ac-t:#fff;--ac-soft:#EAE0D5}
 :root[data-palette="ocean"]{--bg:#EBF4F8;--sf:#F9FCFE;--ink:#162A36;--sub:#5B7485;--line:#D3E4EE;--ac:#1B769E;--ac-t:#fff;--ac-soft:#D6ECF6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101613;--sf:#18211C;--ink:#E6EEE8;--sub:#92A398;--line:#27332C;--ac:#7CCBA1;--ac-t:#0E1A13;--ac-soft:#1F3A2C;--warn:#FF8A66;--warn-soft:#3A2119;--sun:#F2CF6B;--sun-soft:#3A3114}}
 :root[data-theme="dark"]{--bg:#101613;--sf:#18211C;--ink:#E6EEE8;--sub:#92A398;--line:#27332C;--ac:#7CCBA1;--ac-t:#0E1A13;--ac-soft:#1F3A2C;--warn:#FF8A66;--warn-soft:#3A2119;--sun:#F2CF6B;--sun-soft:#3A3114}
+:root[data-palette="peach"][data-theme="dark"]{--bg:#1B1511;--sf:#251D17;--ink:#F4E9DF;--sub:#B8A393;--line:#3B2E25;--ac:#F0A27F;--ac-t:#2B160B;--ac-soft:#40291D}
+:root[data-palette="wood"][data-theme="dark"]{--bg:#17130F;--sf:#211B15;--ink:#F0E7DD;--sub:#B1A294;--line:#352C23;--ac:#D9AE86;--ac-t:#24170C;--ac-soft:#3A2D20}
+:root[data-palette="ocean"][data-theme="dark"]{--bg:#0E161B;--sf:#16212A;--ink:#E3EEF4;--sub:#8FA7B6;--line:#243542;--ac:#7CC6E8;--ac-t:#082030;--ac-soft:#1B3445}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 input,textarea,select{font-size:16px}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hidden{display:none!important}
-.wrap{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom))}
+.wrap{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px calc(108px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:flex-start;justify-content:space-between;margin:2px 0 10px;gap:8px}
 .brand-wrap{display:inline-flex;align-items:center;gap:7px}
 .brand-house{width:22px;height:22px;color:var(--ac);flex-shrink:0}
@@ -57,8 +63,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sw-bg{position:absolute;inset:0;background:var(--warn);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-size:13px;font-weight:800}
 .sw-bg button{background:none;border:0;color:#fff;font-weight:800;font-size:13px;padding:6px 8px;min-width:104px;height:100%;display:flex;align-items:center;justify-content:center}
 .sw-wrap.open .row{transform:translateX(-104px)}
-.sw-wrap.open .sw-bg{opacity:1}
-.sw-bg{opacity:1;transition:opacity .16s ease}
 .sw-wrap .row{will-change:transform}
 .row{position:relative;z-index:1;background:var(--sf);display:flex;align-items:center;gap:8px;padding:9px 12px;transition:transform .16s ease;touch-action:pan-y}
 .row.dragging{transition:none}
@@ -196,7 +200,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc, increment, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const BUILD = "2026.12.04.7";
+const BUILD = "2026.12.07.1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL7vgWC9GEdhyIpX01g0vuMBh-kubNW_I",
@@ -269,16 +273,11 @@ const PALETTES = {
   ocean: "🌊 여름 쿨블루"
 };
 function applyTheme() {
-  const p = ls.get("bb-palette") || "sage";
-  const m = ls.get("bb-theme") || "auto";
-  if (p === "sage") document.documentElement.removeAttribute("data-palette");
-  else document.documentElement.setAttribute("data-palette", p);
-
-  if (m === "auto") document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.setAttribute("data-theme", m);
-
-  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", bg);
+  const p = ls.get("bb-palette") || "sage", m = ls.get("bb-theme") || "auto", root = document.documentElement;
+  const dark = m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (p === "sage") root.removeAttribute("data-palette"); else root.setAttribute("data-palette", p);
+  root.setAttribute("data-theme", dark ? "dark" : "light");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
   $("modeBtn").textContent = m === "auto" ? "◐" : m === "dark" ? "●" : "○";
 }
 $("modeBtn").onclick = () => {
@@ -372,7 +371,7 @@ function syncKeyboardViewport() {
   document.documentElement.style.setProperty("--visual-height", `${Math.round(height)}px`);
   document.documentElement.style.setProperty("--keyboard-inset", `${Math.round(keyboard)}px`);
 }
- syncKeyboardViewport();
+syncKeyboardViewport();
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", syncKeyboardViewport);
   window.visualViewport.addEventListener("scroll", syncKeyboardViewport);
@@ -498,7 +497,7 @@ function start() {
         id: d.id, kind: String(x.kind || ""), name: String(x.name || ""), loc: String(x.loc || ""),
         count: x.count == null ? 1 : Math.max(0, Number(x.count) || 0),
         min: Math.max(0, Number(x.min) || 0), buy: Math.max(0, Number(x.buy) || 0),
-        needBuy: !!x.needBuy,
+        needBuy: !!x.needBuy, todoOff: !!x.todoOff,
         exp: String(x.exp || ""), memo: String(x.memo || ""),
         purchaseHistory: Array.isArray(x.purchaseHistory) ? x.purchaseHistory : []
       };
@@ -527,7 +526,8 @@ function daysLeft(exp) {
   return Math.round((new Date(y, m - 1, d) - today) / 86400000);
 }
 const isLow = i => i.count <= 0 || (i.min > 0 && i.count <= i.min);
-const isFoodNeedBuy = i => i.count <= 0 || i.needBuy;
+const inTodo = i => isLow(i) && !i.todoOff;                                 // 장볼 목록에 올릴 물건
+const isFoodNeedBuy = i => (i.count <= 0 || i.needBuy) && !i.todoOff;       // 장볼 목록에 올릴 식료품
 const isSoon = i => { const d = daysLeft(i.exp); return d !== null && d <= SOON; };
 function badges(i) {
   let h = "";
@@ -549,11 +549,11 @@ function metaLine(i) {
 function changeQty(id, d) {
   const it = allItems.find(i => i.id === id);
   if (!it || it.count + d < 0) return;
-  upd(id, { count: increment(d) });
+  upd(id, { count: increment(d), todoOff: false });
 }
 function addOrMerge(name, loc, count) {
   const dup = allItems.find(i => norm(i.name) === norm(name) && norm(i.loc) === norm(loc));
-  if (dup) { upd(dup.id, { count: increment(count) }); toast(`이미 있어서 ${count}개 더했어요`); }
+  if (dup) { upd(dup.id, { count: increment(count), todoOff: false }); toast(`이미 있어서 ${count}개 더했어요`); }
   else { run(() => addDoc(col, { name, loc, count, min: 0, buy: 0, exp: "", memo: "", createdAt: new Date() })); toast("등록했어요 ✨"); }
 }
 function deleteItem(id) {
@@ -562,26 +562,19 @@ function deleteItem(id) {
   run(() => deleteDoc(doc(db, "items", id)));
   toast(`'${it.name}' 삭제했어요`, "되돌리기", () => run(() => setDoc(doc(db, "items", id), data)));
 }
+// 장볼 목록에서만 숨김 (수량·알림 설정은 그대로 두고, 수량이 바뀌면 자동으로 다시 나타나요)
 function removeTodoItem(id) {
-  const it = allItems.find(i => i.id === id);
-  if (it) {
-    const prev = { count: it.count, min: it.min };
-    upd(id, { count: Math.max(1, it.min + 1), min: 0 });
-    toast(`'${it.name}' 장볼 목록에서 뺐어요`, "되돌리기", () => upd(id, prev));
-    return;
-  }
-  const fd = allFoods.find(i => i.id === id);
-  if (fd) {
-    const prev = { count: fd.count, needBuy: fd.needBuy };
-    upd(id, { count: Math.max(1, fd.count), needBuy: false });
-    toast(`'${fd.name}' 장볼 목록에서 뺐어요`, "되돌리기", () => upd(id, prev));
-  }
+  const it = allItems.find(i => i.id === id) || allFoods.find(i => i.id === id);
+  if (!it) return;
+  const food = it.kind === "food";
+  upd(id, { todoOff: true, ...(food ? { needBuy: false } : {}) });
+  toast(`'${it.name}' 장볼 목록에서 뺐어요`, "되돌리기", () => upd(id, { todoOff: false, ...(food ? { needBuy: it.needBuy } : {}) }));
 }
 function refill(id) {
   const it = allItems.find(i => i.id === id); if (!it) return;
   const doIt = n => {
     const entry = { qty: n, at: new Date().toISOString() };
-    const d = { count: increment(n), needBuy: false, purchaseHistory: arrayUnion(entry) };
+    const d = { count: increment(n), needBuy: false, todoOff: false, purchaseHistory: arrayUnion(entry) };
     if (!it.buy) d.buy = n;
     upd(id, d);
     toast(`${n}개 채웠어요`, "되돌리기", () => upd(id, { count: increment(-n), purchaseHistory: arrayRemove(entry) }));
@@ -607,19 +600,19 @@ function openMoveLoc(item, cb) {
 function foodQty(id, d) {
   const it = allFoods.find(i => i.id === id);
   if (!it || it.count + d < 0) return;
-  const nextCount = it.count + d;
-  const patch = { count: increment(d) };
-  if (nextCount > 0 && d > 0) patch.needBuy = false;
+  const patch = { count: increment(d), todoOff: false };
+  if (it.count + d > 0 && d > 0) patch.needBuy = false;
   upd(id, patch);
 }
-function markFoodNeedBuy(id) {
+// '사야해' 버튼: 누르면 장볼 목록에 추가, 다시 누르면 뺌
+function toggleFoodBuy(id) {
   const it = allFoods.find(i => i.id === id); if (!it) return;
-  upd(id, { needBuy: true });
-  toast(`'${it.name}' 장볼까요에 추가했어요 🛒`);
+  if (isFoodNeedBuy(it)) { upd(id, { needBuy: false, todoOff: true }); toast(`'${it.name}' 장볼 목록에서 뺐어요`); }
+  else { upd(id, { needBuy: true, todoOff: false }); toast(`'${it.name}' 장볼까요에 추가했어요 🛒`); }
 }
 function addFood(name, count) {
   const dup = allFoods.find(i => norm(i.name) === norm(name));
-  if (dup) { upd(dup.id, { count: increment(count), needBuy: false }); toast(`이미 있어서 ${count}개 더했어요`); }
+  if (dup) { upd(dup.id, { count: increment(count), needBuy: false, todoOff: false }); toast(`이미 있어서 ${count}개 더했어요`); }
   else { run(() => addDoc(col, { kind: "food", name, loc: "", count, needBuy: false, createdAt: new Date() })); toast("식료품을 등록했어요 🍎"); }
 }
 function deleteFood(id) {
@@ -651,12 +644,15 @@ function openEditFood(id) {
     <div class="two"><button id="gDel" class="btn ghost danger">삭제</button><button id="gSave" class="btn">저장</button></div>`);
   $("gName").value = it.name;
   $("gDel").onclick = () => { closeSheet(); deleteFood(id); };
-  $("gSave").onclick = async () => {
+  $("gSave").onclick = () => {
+    // 시트를 닫으면 입력칸이 사라지므로, 값은 닫기 전에 먼저 읽는다
     const name = $("gName").value.trim();
     if (!name) return toast("이름은 비워둘 수 없어요");
-    const nextCount = Math.max(0, parseInt($("gCount").value) || 0);
-    const ok = await upd(id, { name, count: nextCount, ...(nextCount > 0 ? { needBuy: false } : {}) });
-    if (ok) { closeSheet(); toast("저장했어요"); }
+    const count = Math.max(0, parseInt($("gCount").value) || 0);
+    const changed = count !== it.count;
+    closeSheet();
+    upd(id, { name, count, ...(changed ? { todoOff: false, ...(count > 0 ? { needBuy: false } : {}) } : {}) });
+    toast("저장했어요");
   };
 }
 
@@ -697,24 +693,26 @@ function openEdit(id) {
     <label class="lb" for="eMemo">메모 (선택)</label><input id="eMemo" class="in" placeholder="예: 개봉일 12/1" autocomplete="off">
     <div class="history-box">
       <div class="history-head"><b>🧾 구입 이력</b><span>${(it.purchaseHistory || []).length}건</span></div>
-      ${(it.purchaseHistory || []).length ? [...it.purchaseHistory].sort((a,b) => String(b.at || "").localeCompare(String(a.at || ""))).map(x => `<div class="history-row"><span>${esc(x.at ? new Date(x.at).toLocaleString("ko-KR", {year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}) : "날짜 정보 없음")}</span><b>+${Math.max(0, Number(x.qty) || 0)}개</b></div>`).join("") : `<p class="history-empty">아직 구입 이력이 없어요. 장볼까요에서 ‘채움’을 누르면 기록돼요.</p>`}
+      ${(it.purchaseHistory || []).length ? [...it.purchaseHistory].sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))).map(x => `<div class="history-row"><span>${esc(x.at ? new Date(x.at).toLocaleString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "날짜 정보 없음")}</span><b>+${Math.max(0, Number(x.qty) || 0)}개</b></div>`).join("") : `<p class="history-empty">아직 구입 이력이 없어요. 장볼까요에서 ‘채움’을 누르면 기록돼요.</p>`}
     </div>
     <div class="two"><button id="eDel" class="btn ghost danger">삭제</button><button id="eSave" class="btn">저장</button></div>`);
   const pk = mountPicker(it.loc);
   $("eName").value = it.name; $("eExp").value = it.exp; $("eMemo").value = it.memo;
   $("eDel").onclick = () => { closeSheet(); deleteItem(id); };
-  $("eSave").onclick = async () => {
+  $("eSave").onclick = () => {
+    // 시트를 닫으면 입력칸이 사라지므로, 모든 값은 닫기 전에 먼저 읽는다
     const name = $("eName").value.trim(), loc = pk.get();
     if (!name) return toast("이름은 비워둘 수 없어요");
     if (!loc) return toast("대분류(보관 위치)를 골라 주세요");
-    // 시트를 닫기 전에 모든 입력값을 먼저 읽어 둡니다.
+    const count = Math.max(0, parseInt($("eCount").value) || 0), min = Math.max(0, parseInt($("eMin").value) || 0);
     const data = {
-      name, loc, count: Math.max(0, parseInt($("eCount").value) || 0),
-      min: Math.max(0, parseInt($("eMin").value) || 0), buy: Math.max(0, parseInt($("eBuy").value) || 0),
-      exp: $("eExp").value || "", memo: $("eMemo").value.trim()
+      name, loc, count, min, buy: Math.max(0, parseInt($("eBuy").value) || 0),
+      exp: $("eExp").value || "", memo: $("eMemo").value.trim(),
+      ...(count !== it.count || min !== it.min ? { todoOff: false } : {})
     };
-    const ok = await upd(id, data);
-    if (ok) { closeSheet(); toast("저장했어요"); }
+    closeSheet();
+    upd(id, data);
+    toast("저장했어요");
   };
 }
 
@@ -775,7 +773,7 @@ function render() {
   $("clr").classList.toggle("hidden", !raw);
   document.querySelectorAll(".nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   const foodNeedN = allFoods.filter(isFoodNeedBuy).length;
-  const todoN = allItems.filter(i => isLow(i) || isSoon(i)).length + foodNeedN;
+  const todoN = allItems.filter(i => inTodo(i) || isSoon(i)).length + foodNeedN;
   $("dot").textContent = todoN; $("dot").classList.toggle("hidden", !todoN);
   $("nameList").innerHTML = [...new Set(allItems.map(i => i.name))].sort(ko).map(n => `<option value="${esc(n)}">`).join("");
   $("foodList").innerHTML = [...new Set(allFoods.map(i => i.name))].sort(ko).map(n => `<option value="${esc(n)}">`).join("");
@@ -791,18 +789,17 @@ function render() {
 
   if (tab === "todo") {
     const q = norm($("search").value);
-    const lows = list.filter(isLow);
+    const lows = list.filter(inTodo);
     const foodBuys = allFoods.filter(i => isFoodNeedBuy(i) && matchQuery(i, q));
     const soon = list.filter(isSoon).sort((a, b) => daysLeft(a.exp) - daysLeft(b.exp));
     if (!lows.length && !foodBuys.length && !soon.length) { v.innerHTML = `<div class="empty">${EMPTY_ILL}<p style="font-weight:700;">모든 물건이 뽀송하게 채워져 있어요! 🧸🛒</p></div>`; return; }
     let h = "";
-    const shareLines = [
-      ...lows.map(i => `- ${i.name} (${i.count <= 0 ? "다 씀" : "남은 " + i.count + "개"})`),
-      ...foodBuys.map(i => `- ${i.name} [식료품 · 남은 ${i.count}개]`)
-    ];
     if (lows.length || foodBuys.length) {
-      const totalBuy = lows.length + foodBuys.length;
-      h += `<div class="gh"><div><b>🛒 장볼 물건 목록</b><span>${totalBuy}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
+      const shareLines = [
+        ...lows.map(i => `- ${i.name} (${i.count <= 0 ? "다 씀" : "남은 " + i.count + "개"})`),
+        ...foodBuys.map(i => `- ${i.name} [식료품 · 남은 ${i.count}개]`)
+      ];
+      h += `<div class="gh"><div><b>🛒 장볼 물건 목록</b><span>${lows.length + foodBuys.length}개</span></div><button class="tx" data-act="share">공유하기</button></div><div class="list">`;
       lows.forEach(i => {
         h += swipeRow(
           i.id,
@@ -860,7 +857,7 @@ function render() {
   }).join("");
 }
 
-/* ---------- 우→좌 스와이프: 삭제/목록 제외 버튼 노출 ---------- */
+/* ---------- 우→좌 스와이프: 삭제/목록 제외 버튼 노출 + 클릭 처리 ---------- */
 function runDeleteAction(act, id) {
   if (act === "del") deleteItem(id);
   else if (act === "fdel") deleteFood(id);
@@ -881,7 +878,7 @@ function runDeleteAction(act, id) {
     const rowEl = e.target.closest(".sw-wrap > .row");
     if (!rowEl) return;
     const wrap = rowEl.parentElement;
-    active = { rowEl, wrap, startX:e.clientX, startY:e.clientY, dx:0, locked:false, wasOpen:wrap.classList.contains("open"), pointerId:e.pointerId };
+    active = { rowEl, wrap, startX: e.clientX, startY: e.clientY, dx: 0, locked: false, wasOpen: wrap.classList.contains("open"), pointerId: e.pointerId };
   });
 
   view.addEventListener("pointermove", e => {
@@ -890,6 +887,7 @@ function runDeleteAction(act, id) {
     if (!active.locked) {
       if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.25) {
         active.locked = true;
+        active.rowEl.classList.add("dragging");   // 손가락을 바로 따라오도록 전환 효과를 끔
         closeRows(active.wrap);
         try { active.rowEl.setPointerCapture(e.pointerId); } catch {}
       } else if (Math.abs(my) > 12) { active = null; return; }
@@ -904,12 +902,12 @@ function runDeleteAction(act, id) {
     if (!active || (e && e.pointerId !== active.pointerId)) return;
     const cur = active; active = null;
     if (!cur.locked) return;
+    cur.rowEl.classList.remove("dragging");
     suppressed = true;
     setTimeout(() => { suppressed = false; }, 260);
     const open = cur.dx <= -THRESHOLD;
     cur.wrap.classList.toggle("open", open);
     cur.rowEl.style.transform = open ? `translateX(-${OPEN_X}px)` : "";
-    if (!open) cur.wrap.classList.remove("open");
   };
   view.addEventListener("pointerup", endSwipe);
   view.addEventListener("pointercancel", endSwipe);
@@ -918,21 +916,17 @@ function runDeleteAction(act, id) {
     const actionButton = e.target.closest(".sw-bg [data-act]");
     if (actionButton) {
       e.stopPropagation();
-      const w = actionButton.closest(".sw-wrap");
-      const act = actionButton.dataset.act, id = actionButton.dataset.id;
-      w?.classList.remove("open");
-      runDeleteAction(act, id);
+      actionButton.closest(".sw-wrap")?.classList.remove("open");
+      runDeleteAction(actionButton.dataset.act, actionButton.dataset.id);
       return;
     }
     if (suppressed) { e.stopPropagation(); e.preventDefault(); return; }
-    const b = e.target.closest("[data-act]"); if (!b) {
-      if (!e.target.closest(".sw-wrap")) closeRows(null);
-      return;
-    }
+    const b = e.target.closest("[data-act]");
+    if (!b) { if (!e.target.closest(".sw-wrap")) closeRows(null); return; }
     const a = b.dataset.act, id = b.dataset.id;
     if (a === "qty") changeQty(id, Number(b.dataset.d));
     if (a === "fqty") foodQty(id, Number(b.dataset.d));
-    if (a === "fbuy") markFoodNeedBuy(id);
+    if (a === "fbuy") toggleFoodBuy(id);
     if (a === "fedit") openEditFood(id);
     if (a === "fdel") deleteFood(id);
     if (a === "tododel") removeTodoItem(id);
